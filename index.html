@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="業務手帳">
+<meta name="theme-color" content="#1f6f8b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<title>業務手帳</title>
+<style>
+:root{--bg:#fff;--ink:#1d2730;--sub:#6b7782;--line:#e3e8ec;--card:#f3f6f8;--accent:#1f6f8b;--warn:#e07b00;--ok:#2e8b57;--bad:#d33}
+[data-theme=gray]{--bg:#e9ecef;--card:#f7f8f9;--line:#d0d6db}
+[data-theme=black]{--bg:#111518;--ink:#e8edf0;--sub:#9aa7b0;--line:#2a3238;--card:#1b2126;--accent:#4aa3c4}
+@media(prefers-color-scheme:dark){[data-theme=auto]{--bg:#111518;--ink:#e8edf0;--sub:#9aa7b0;--line:#2a3238;--card:#1b2126;--accent:#4aa3c4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:76px}
+button{cursor:pointer}
+.hd{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.hd .t{flex:1;font-weight:700;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd .v{font-size:10px;color:var(--sub);text-align:right;line-height:1.2}
+.ib{border:none;background:none;color:var(--accent);font-size:15px;padding:6px 4px}
+.pad{padding:10px}
+.sec{font-weight:700;margin:14px 0 6px;font-size:13px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.tile.fut{border-style:dashed;opacity:.55;cursor:default}
+.ico{width:44px;height:44px;border-radius:10px;background:linear-gradient(#4577E7,#2E5CD4);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;text-align:center;line-height:1.1}
+.tn{font-weight:700}.ts{font-size:12px;color:var(--sub)}
+.row{display:flex;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.rl{flex:1;min-width:0}.l1{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:var(--accent);color:#fff;margin-right:4px}
+.tag.ok{background:var(--ok)}.tag.wn{background:var(--warn)}.tag.gr{background:var(--sub)}
+.due.bad{color:var(--bad);font-weight:700}.due.wn{color:var(--warn);font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.dt{font-size:16px;font-weight:700;margin-bottom:4px}
+.kv{display:flex;gap:8px;padding:2px 0}.kv b{width:92px;flex:none;color:var(--sub);font-weight:400}
+.btn{border:1px solid var(--accent);background:var(--bg);color:var(--accent);border-radius:8px;padding:7px 12px}
+.btn.pri{background:var(--accent);color:#fff}.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:30px;box-shadow:0 2px 8px #0004}
+.tl{border-left:3px solid var(--line);margin:6px 0 6px 6px;padding-left:10px}
+.post{margin-bottom:10px}.post .pm{font-size:12px;color:var(--sub)}.post .pt{white-space:pre-wrap}
+.ov{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}.fl{font-size:12px;color:var(--sub);margin:8px 0 2px}
+.link{color:var(--accent);text-decoration:underline;cursor:pointer}
+.note{font-size:12px;color:var(--sub)}
+.sample{background:#fff3cd;color:#6b5200;font-size:12px;padding:4px 10px;text-align:center}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ph img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}.pw{position:relative;display:inline-block}.pw button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--bad);color:#fff;font-size:14px;line-height:1;padding:0}.big{width:100%;border-radius:8px;border:1px solid var(--line);margin:6px 0}
+.hl{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:8px;margin:8px 0}
+[data-skin=techo]{--bg:#fbf5e6;--card:#fffcf2;--line:#e2d5b5;--ink:#3a2a1a;--sub:#8a7352;--accent:#6b4423}
+[data-skin=techo] body{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#eadfc3 29px,#eadfc3 30px)}
+[data-skin=techo] #app{padding-right:32px}
+[data-skin=techo] .hd{background:#5a3a22;color:#f3e6c8;border-bottom:3px double #c9a45c}
+[data-skin=techo] .hd .t,[data-skin=techo] .hd .ib,[data-skin=techo] .hd .v{color:#f3e6c8}
+[data-skin=techo] .tile{border-radius:4px;border-color:#d8c8a2;box-shadow:1px 2px 0 #e2d5b5}
+[data-skin=techo] .ico{background:linear-gradient(#8a5a33,#5a3a22);border-radius:6px}
+[data-skin=techo] .card{border-radius:4px;box-shadow:0 1px 0 #e2d5b5}
+[data-skin=techo] input,[data-skin=techo] select,[data-skin=techo] textarea{background:#fffef8;border-radius:4px}
+[data-skin=techo] .fab{background:#5a3a22;right:max(40px,calc(50% - 220px))}
+[data-skin=techo] .btn{border-radius:4px}
+[data-skin=techo] .sheet{background:#fbf5e6}
+.tabs{position:fixed;top:64px;right:max(0px,calc(50% - 260px));z-index:4;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.tabs button{border:none;color:#fff;writing-mode:vertical-rl;font:700 11px/1 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:1px;padding:8px 0;width:28px;border-radius:8px 0 0 8px;box-shadow:-1px 1px 2px #0003;opacity:.82}
+.tabs button.on{width:34px;opacity:1}
+.cal{width:100%;border-collapse:collapse;table-layout:fixed}.cal th{font-size:11px;color:var(--sub);font-weight:400;padding:2px 0}.cal td{height:54px;border:1px solid var(--line);vertical-align:top;padding:2px;font-size:12px;cursor:pointer;overflow:hidden}
+.cal td.o{opacity:.35}.cal td.sel{outline:2px solid var(--accent);outline-offset:-2px}.cal td.td .dn{background:var(--accent);color:#fff;border-radius:9px;padding:0 5px}
+.cal .sun,.cal .hol{color:#d33}.cal .sat{color:#2a6fd3}.dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}.dot{width:6px;height:6px;border-radius:50%}
+.nday{font-weight:700;margin:12px 0 4px;padding-bottom:2px;border-bottom:2px solid var(--accent)}.nent{display:flex;gap:8px;padding:5px 2px;border-bottom:1px solid var(--line);cursor:pointer}.nent .nt{font-size:12px;color:var(--sub);width:42px;flex:none}
+.pgbar{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:2px 10px 0;font-size:12px}.pgbar .ib{font-size:13px;padding:4px 2px}.pgbar button:disabled{opacity:.3}
+.flip-l{animation:flL .22s ease-out}.flip-r{animation:flR .22s ease-out}
+@keyframes flL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes flR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var VERSION='v1.5',VDATE='2026-12-27',APPNAME='業務手帳';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,10)};
+var p2=function(n){return(n<10?'0':'')+n};
+var WD='日月火水木金土';
+function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function stamp(){var d=new Date();return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())}
+function nowS(){var d=new Date();return today()+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function pd(s){var a=s.slice(0,10).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
+function fmtD(s){if(!s)return'';var d=pd(s);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'}
+function shortD(s){if(!s)return'';var d=pd(s);return(d.getMonth()+1)+'/'+d.getDate()}
+function fmtDT(s){return s?fmtD(s)+' '+s.slice(11,16):''}
+function yen(n){return'¥'+Number(n).toLocaleString()}
+function dueInfo(r){if(!r.due||r.closed)return null;var df=Math.round((pd(r.due)-pd(today()))/864e5);return{df:df,cls:df<0?'bad':(df<=1?'wn':''),txt:df<0?'期限超過':(df===0?'今日まで':(df===1?'明日まで':'期限'))}}
+
+
+function maxPh(a){return a==='genba'?6:4}
+function shrink(file,max){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.6))};im.onerror=function(){res(null)};im.src=fr.result};fr.onerror=function(){res(null)};fr.readAsDataURL(file)})}
+function thumbs(arr,key){return arr&&arr.length?'<div class="ph">'+arr.map(function(x,i){return'<img src="'+x+'" data-act="pv" data-k="'+key+'" data-i="'+i+'" alt="写真">'}).join('')+'</div>':''}
+function wthumbs(arr,act){return arr&&arr.length?'<div class="ph">'+arr.map(function(x,i){return'<span class="pw"><img src="'+x+'" alt="写真"><button type="button" data-act="'+act+'" data-i="'+i+'" aria-label="写真を外す">×</button></span>'}).join('')+'</div>':''}
+async function saveFile(name,data){var type=/\.json$/i.test(name)?'application/json':(/\.xlsx$/i.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':(/\.png$/i.test(name)?'image/png':'application/octet-stream'));
+ var blob=data instanceof Blob?data:new Blob([data],{type:type});
+ try{var f=new File([blob],name,{type:blob.type||type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}catch(e){view.dlg={type:'msg',t:'保存できませんでした'};render()}}
+async function shareOrSave(name,blob){try{var f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}await saveFile(name,blob)}
+function dataBlob(u){var a=u.split(','),m=a[0].match(/:(.*?);/)[1],b=atob(a[1]),n=b.length,u8=new Uint8Array(n);while(n--)u8[n]=b.charCodeAt(n);return new Blob([u8],{type:m})}
+function loadImg(src){return new Promise(function(res){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+/* ---- xlsx（自前。外部ライブラリなし） ---- */
+function crc32(b){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var c2=-1;for(var i=0;i<b.length;i++)c2=t[(c2^b[i])&255]^(c2>>>8);return(c2^-1)>>>0}
+function zipStore(files,mime){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+ files.forEach(function(f){var nb=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+  var lh=new Uint8Array(30+nb.length),dv=new DataView(lh.buffer);dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint16(12,0x21,true);dv.setUint32(14,crc,true);dv.setUint32(18,sz,true);dv.setUint32(22,sz,true);dv.setUint16(26,nb.length,true);lh.set(nb,30);parts.push(lh,data);
+  var ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(14,0x21,true);cv.setUint32(16,crc,true);cv.setUint32(20,sz,true);cv.setUint32(24,sz,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);ch.set(nb,46);cd.push(ch);off+=lh.length+sz});
+ var cs=cd.reduce(function(a,x){return a+x.length},0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+ return new Blob(parts.concat(cd,[end]),{type:mime})}
+function xe(v){return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function colL(n){var s='';n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function sheetXml(sh){var rows=sh.rows.map(function(row,ri){return'<row r="'+(ri+1)+'">'+row.map(function(v,ci){if(v===''||v==null)return'';var ref=colL(ci)+(ri+1),st=(sh.bold&&sh.bold.indexOf(ri)>=0)?' s="1"':'';
+  if(typeof v==='number')return'<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';return'<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}).join('')+'</row>'}).join('');
+ var w=sh.widths||[],cols=w.length?'<cols>'+w.map(function(x,i){return'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+x+'" customWidth="1"/>'}).join('')+'</cols>':'';
+ return'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+rows+'</sheetData></worksheet>'}
+function buildXlsx(sheets){var seen={};sheets.forEach(function(sh){var n=sh.name.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,28)||'シート',k=n,i=2;while(seen[k]){k=n+i++}seen[k]=1;sh.nm=k});
+ var f=[{name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map(function(x,i){return'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'</Types>'},
+ {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+ {name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map(function(x,i){return'<sheet name="'+xe(x.nm)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>'},
+ {name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(x,i){return'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+ {name:'xl/styles.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Meiryo"/></font><font><b/><sz val="11"/><name val="Meiryo"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}];
+ sheets.forEach(function(x,i){f.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',text:sheetXml(x)})});
+ return zipStore(f,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+
+var DEFL={title:'名前',target:'店舗名・現場名（対象）',cat:'分類',date:'日付',due:'期限',detail:'詳細',vendor:'業者名',contact:'担当者',total:'見積金額',actual:'実施価格',final:'最終価格',qty:'数量',unit:'単位',estimate:'見積金額',created:'受付日',minor:'小分類',newMonth:'導入開始月',time:'時刻',place:'場所',memo:'メモ'};
+var FT={title:'text',target:'target',cat:'cat',date:'date',due:'date',detail:'area',vendor:'text',contact:'text',total:'num',actual:'num',final:'num',qty:'num',unit:'text',estimate:'num',created:'date',minor:'text',newMonth:'month',time:'time',place:'text',memo:'area'};
+function eff(r){var a=[['final','最終'],['actual','実施'],['total','見積']];for(var i=0;i<3;i++){var v=r[a[i][0]];if(v!==''&&v!=null&&!isNaN(v))return{l:a[i][1],v:+v}}return null}
+function unitP(r){var e=eff(r);if(!e)return null;var q=+r.qty||1;return r.unit==='式'?e.v:Math.round(e.v/q)}
+
+var APPS=[
+{id:'memo',name:'メモ',icon:'メモ',desc:'書いた順に積み上がる',fields:['detail'],
+ lab:{detail:'メモ（1行目が見出しになります）',title:'メモ'},
+ blank:function(){return{title:'',detail:'',date:today(),cr:''}},
+ l2:function(r){return r.title||'（写真のみ）'},rt:function(r){return r.cr?(r.cr.slice(0,10)===today()?r.cr.slice(11):shortD(r.cr.slice(0,10))):shortD(r.date)},
+ info:function(r){return[['書いた日時',r.cr?fmtDT(r.cr):fmtD(r.date)]]}},
+{id:'price',name:'価格履歴',icon:'価格',desc:'工事・商品の価格DB',fields:['title','cat','target','date','vendor','contact','detail','total','actual','final','qty','unit'],
+ lab:{title:'名前（価格名・工事名・商品名）'},
+ blank:function(){return{title:'',cat:'',target:'',date:today(),vendor:'',contact:'',detail:'',total:'',actual:'',final:'',qty:'1',unit:'式',ph:[]}},
+ l2:function(r){var e=eff(r);return r.title+(e?'　'+yen(e.v)+'（'+e.l+'）':'')},rt:function(r){return shortD(r.date)},
+ info:function(r){return[['店舗名・現場名',r.target],['分類',r.cat],['業者名',r.vendor],['担当者',r.contact],['日付',fmtD(r.date)]]}},
+{id:'genba',name:'現場メモ',icon:'現場',desc:'調査の報告書づくり',fields:['target','cat','date','title','detail'],posts:true,gst:true,
+ lab:{title:'概要',cat:'項目',date:'調査日'},
+ blank:function(){return{target:'',cat:'',date:today(),title:'',detail:'',posts:[]}},
+ l2:function(r){return r.title+(r.moved?' 🔗':'')},rt:function(r){return shortD(r.date)},
+ info:function(r){return[['店舗名・現場名',r.target],['項目',r.cat],['調査日',fmtD(r.date)]]}},
+{id:'trouble',name:'トラブル履歴',icon:'トラ<br>ブル',desc:'発生から完了までの対応',fields:['title','cat','target','vendor','contact','estimate','due','created'],posts:true,st:true,
+ lab:{title:'トラブル内容',target:'店舗名'},
+ blank:function(){return{title:'',cat:'',target:'',vendor:'',contact:'',estimate:'',due:'',created:today(),posts:[]}},
+ l2:function(r){return r.title+(r.src?' 🔗':'')},rt:function(r){return r.due&&!r.closed?'期限 '+shortD(r.due):shortD(r.created)},
+ info:function(r){return[['店舗名',r.target],['分類',r.cat],['業者名',r.vendor],['担当者',r.contact],['見積金額',r.estimate!==''&&r.estimate!=null?yen(r.estimate):''],['受付日',fmtD(r.created)],['期限',fmtD(r.due)],['完了日',r.closed?fmtD(r.closed):'']]}}
+];
+APPS.push(
+{id:'kikai',name:'機械メモ',icon:'機械',desc:'新台の作業と経過',fields:['title','target','contact','newMonth','due','detail'],posts:true,st:true,stw:'作業中',tasks:true,
+ lab:{title:'機種名',target:'メーカー名',contact:'担当',newMonth:'導入開始月',due:'完了期限',detail:'備考'},
+ blank:function(){return{title:'',target:'',contact:'',newMonth:'',due:'',detail:'',created:today(),tasks:[],posts:[]}},
+ l2:function(r){var rem=(r.tasks||[]).filter(function(t){return!t.done}).map(function(t){return t.name});return r.title+(rem.length&&!r.closed?'　残り：'+rem.join('・'):'')},rt:function(r){return r.due&&!r.closed?'期限 '+shortD(r.due):shortD(r.created)},
+ info:function(r){return[['メーカー名',r.target],['担当',r.contact],['導入開始月',r.newMonth],['完了期限',fmtD(r.due)],['登録日',fmtD(r.created)],['完了日',r.closed?fmtD(r.closed):'']]}},
+{id:'yotei',name:'予定',icon:'予定',desc:'自分の予定',fields:['title','date','time','place','memo'],st:true,stw:'これから',stl:['これから','完了','すべて'],
+ lab:{title:'件名',date:'日付',time:'時刻（空なら終日）',place:'場所',memo:'メモ'},
+ blank:function(){return{title:'',date:today(),time:'',place:'',memo:'',due:''}},
+ l2:function(r){return r.title},rt:function(r){return shortD(r.date)},
+ info:function(r){return[['日付',fmtD(r.date)+(r.time?' '+r.time:'　終日')],['場所',r.place],['メモ',r.memo]]}});
+APPS.push({id:'jisho',name:'マイ辞書DB',icon:'辞書',desc:'自分用の辞書（大分類・小分類）',fields:['cat','minor','title','memo','detail'],
+ lab:{cat:'大分類',minor:'小分類',title:'タイトル',memo:'備考・検索キーワード',detail:'詳細'},
+ blank:function(){return{cat:'',minor:'',title:'',memo:'',detail:'',photos:[]}},
+ l2:function(r){return r.title},rt:function(r){return shortD(r.created)},
+ info:function(r){return[['大分類',r.cat],['小分類',r.minor],['備考・検索キーワード',r.memo]]}});
+APPS.push({id:'shiryo',name:'手帳資料',icon:'資料',desc:'用語集・常識・行事・暦・基本情報',fields:['cat','title','mon','day','kw','detail'],
+ lab:{cat:'分類',title:'題',mon:'月（行事・記念日のとき）',day:'日（行事・記念日のとき）',kw:'読み・キーワード（検索用）',detail:'内容'},
+ blank:function(){return{cat:'',title:'',mon:'',day:'',kw:'',detail:'',fav:false}},
+ l2:function(r){return r.title},rt:function(r){return r.fav?'★':''},
+ info:function(r){return[['分類',r.cat],['月日',r.mon?(r.mon+'月'+(r.day?r.day+'日':'')):''],['キーワード',r.kw]]}});
+S0cats();
+var FUT=['行動予定','Wiki'];
+function S0cats(){}
+function app(id){return APPS.filter(function(a){return a.id===id})[0]}
+function lab(a,k){return(a.lab&&a.lab[k])||DEFL[k]}
+
+var S={settings:{theme:'white',photoMax:800},stores:['A店','B店','C店','本社'],
+ cats:{memo:['商談','機械','作業','工事'],price:['工事費','保守費','修繕費','商品','機器','作業費','稟議決済'],genba:['雨漏り','設備','建築','遊技機'],trouble:['建築','設備','遊戯機']},
+ memo:[
+ {id:'m1',title:'新台入替の搬入は金曜の朝8時',detail:'業者の担当は山田さん。\n裏口にトラックを着ける。',date:'2026-12-24',cr:'2026-12-24 15:30',upd:'2026-12-24 15:30'},
+ {id:'m2',title:'空調の点検日程',detail:'1月第2週で調整。\n参考 https://www.example.com/aircon',date:'2026-12-22',cr:'2026-12-22 11:00',upd:'2026-12-22 11:00'},
+ {id:'m3',title:'エアコン見積が来たら価格履歴へ',detail:'',date:'2026-12-18',cr:'2026-12-18 09:10',upd:'2026-12-18 09:10'}],
+ price:[
+ {id:'p1',title:'空調機 修理一式',cat:'修繕費',target:'B店',date:'2026-11-20',vendor:'サンプル設備',contact:'山田',detail:'コンプレッサー交換',total:'180000',actual:'',final:'165000',qty:'1',unit:'式',ph:[],upd:'2026-11-20 10:00'},
+ {id:'p2',title:'景品 お菓子詰め合わせ',cat:'商品',target:'A店',date:'2026-10-01',vendor:'サンプル商事',contact:'',detail:'',total:'480',actual:'',final:'',qty:'1',unit:'個',ph:[{id:'h1',date:'2026-12-01',price:520,note:'仕入れ値上がり'}],upd:'2026-12-01 10:00'},
+ {id:'p3',title:'LED照明 交換',cat:'工事費',target:'C店',date:'2026-12-05',vendor:'サンプル電気',contact:'鈴木',detail:'ホール照明40箇所',total:'320000',actual:'',final:'',qty:'40',unit:'箇所',ph:[],upd:'2026-12-05 10:00'}],
+ genba:[
+ {id:'g1',target:'A店',cat:'雨漏り',date:'2026-12-22',title:'事務所天井の雨漏り調査',detail:'雨のあと、事務所の天井に染みがある。',posts:[{id:'gp1',at:'2026-12-22 14:10',kind:'追記',text:'屋上の防水シートに亀裂を確認。'},{id:'gp2',at:'2026-12-23 10:30',kind:'追記',text:'業者に見積を依頼する方向。'}],upd:'2026-12-23 10:30'},
+ {id:'g2',target:'C店',cat:'設備',date:'2026-12-15',title:'トイレ水栓の調査',detail:'水の出が弱い。',posts:[],upd:'2026-12-15 11:00'}],
+ trouble:[
+ {id:'t1',title:'駐車場の照明が点かない',cat:'設備',target:'B店',vendor:'サンプル電気',contact:'鈴木',estimate:'',created:'2026-12-18',due:'2026-12-23',posts:[{id:'tp1',at:'2026-12-18 09:00',kind:'受付',text:'駐車場の照明が点かない。'},{id:'tp2',at:'2026-12-19 13:00',kind:'業者連絡',text:'業者に連絡。来週訪問予定。'}],upd:'2026-12-19 13:00'},
+ {id:'t2',title:'自動ドアの動作不良',cat:'建築',target:'A店',vendor:'',contact:'',estimate:'',created:'2026-12-10',due:'',closed:'2026-12-14',posts:[{id:'tp3',at:'2026-12-10 10:00',kind:'受付',text:'開閉が遅い。'},{id:'tp4',at:'2026-12-14 16:00',kind:'完了',text:'センサー清掃で直った。'}],upd:'2026-12-14 16:00'}]
+};
+var IND_OF={jisho:'jisho-db',kikai:'kikai-memo',yotei:'yotei-jibun',memo:'memo-simple',trouble:'taiou-rireki',price:'kakaku-rireki',genba:'genba-memo'};
+var KINDS=['電話','来店','現地確認','業者連絡','社内連絡','書類','手配','その他'];
+var view={screen:'home',app:null,id:null,q:'',cat:'',st:'open',store:null,gq:'',dlg:null,pp:[],ptext:'',pk:''},nav=[];
+S.cats.kikai=['新台枠リスト','下取りリスト','リユース返却発送','中古販売'];
+(function(){var t=today();function dd(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+ S.kikai=[{id:'k1',title:'サンプル機種A',target:'サンプルメーカー',contact:'山田',newMonth:t.slice(0,7),due:dd(10),detail:'',created:dd(-5),tasks:[{id:'kt1',name:'新台枠リスト',due:'',note:'',done:null},{id:'kt2',name:'下取りリスト',due:'',note:'',done:null}],posts:[{id:'kp1',at:dd(-5)+' 10:00',kind:'登録',text:'サンプル機種A を登録しました。',photos:[]}],upd:dd(-5)+' 10:00'}];
+ S.yotei=[{id:'y1',title:'店長会議',date:dd(0),time:'10:00',place:'本部 会議室',memo:'',due:dd(0),upd:dd(-1)+' 09:00'},{id:'y2',title:'業者と搬入の打合せ',date:dd(0),time:'15:30',place:'A店',memo:'',due:dd(0),upd:dd(-1)+' 09:00'},{id:'y3',title:'見積書の提出期限',date:dd(1),time:'',place:'',memo:'価格履歴に入れる',due:dd(1),upd:dd(-1)+' 09:00'},{id:'y4',title:'エアコン点検立会い',date:dd(2),time:'09:00',place:'B店',memo:'',due:dd(2),upd:dd(-1)+' 09:00'}]})();
+S.cats.jisho=['行政','税金','保険','仕事','お金','家','健康','買い物','旅行','その他'];S.jishoMinors={'仕事':['手続き']};S.jishoSet={folder:'',days:14,last:'',theme:'white',photoMax:800};S.trash=[];S.shiryo=[];S.shiryoGone=[];
+S.jisho=[{id:'j1',cat:'仕事',minor:'手続き',title:'サンプル：社用車の車検',memo:'車検 ディーラー',detail:'毎年4月。見積は2月に依頼する。',photos:[],created:today(),upd:today()+' 09:00'},{id:'j2',cat:'保険',minor:'',title:'サンプル：火災保険の連絡先',memo:'',detail:'連絡先はここに書く',photos:[],created:today(),upd:today()+' 09:00'}];
+function emptyData(){['memo','price','genba','trouble','kikai','yotei','jisho','trash','shiryo','shiryoGone'].forEach(function(k){S[k]=[]});S.stores=[];S.jishoMinors={};S.settings={theme:'white',photoMax:800};S.jishoSet={folder:'',days:14,last:'',theme:'white',photoMax:800}}
+emptyData();
+function fixS(){if(!S.trash)S.trash=[];trashPurge();S.cats=S.cats||{};ensureSeed();if(!S.cats.jisho)S.cats.jisho=['行政','税金','保険','仕事','お金','家','健康','買い物','旅行','その他'];if(!S.jishoMinors)S.jishoMinors={};if(!S.jishoSet)S.jishoSet={};if(!S.jisho)S.jisho=[];S.cats=S.cats||{};if(!S.cats.kikai)S.cats.kikai=['新台枠リスト','下取りリスト','リユース返却発送','中古販売'];if(!S.cats.yotei)S.cats.yotei=[];if(!S.kikai)S.kikai=[];if(!S.yotei)S.yotei=[]}
+function go(v){nav.push(JSON.parse(JSON.stringify(Object.assign({},view,{dlg:null}))));Object.assign(view,{q:'',cat:'',st:'open',dlg:null,pp:[],ptext:'',pk:''},v);try{history.pushState({techo:1},'')}catch(e){}render();window.scrollTo(0,0)}
+function back(){var p=nav.pop();if(p){Object.keys(view).forEach(function(k){delete view[k]});Object.assign(view,p)}else{Object.assign(view,{screen:'home',dlg:null})}render()}
+function linkify(t){var re=/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g,o='',l=0,m,src=String(t||'');
+ while((m=re.exec(src))){var u=m[0],tl='';while(/[.,;:!?)'\]、。]$/.test(u)){tl=u.slice(-1)+tl;u=u.slice(0,-1)}
+  o+=esc(src.slice(l,m.index))+'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;word-break:break-all">'+esc(u)+'</a>'+esc(tl);l=m.index+m[0].length}
+ return o+esc(src.slice(l))}
+function rec(a,id){return S[a].filter(function(r){return r.id===id})[0]}
+
+function textOf(r){var s=Object.keys(r).filter(function(k){return typeof r[k]==='string'}).map(function(k){return r[k]}).join(' ');(r.posts||[]).forEach(function(p){s+=' '+p.text});return s.toLowerCase()}
+function match(r,q){var t=textOf(r);return q.toLowerCase().split(/\s+/).filter(Boolean).every(function(w){return t.indexOf(w)>=0})}
+function rowHtml(a,r,showApp){var A=app(a),di=dueInfo(r),rt=A.rt(r);
+ if(di&&A.rt(r).indexOf('期限')===0)rt='<span class="due '+di.cls+'">'+di.txt+' '+shortD(r.due)+'</span>';
+ var st=A.gst?(r.moved?'<span class="tag gr">移動済み</span>':''):A.st?(r.closed?'<span class="tag ok">完了</span>':'<span class="tag wn">対応中</span>'):'';
+ if(a==='kikai'){var mo=r.newMonth?(+r.newMonth.slice(5))+'月分・':'';return'<div class="row" data-act="open" data-app="kikai" data-id="'+r.id+'"><div class="rl"><div class="l1">'+(showApp?'<span class="tag gr">'+A.name+'</span>':'')+(r.closed?'<span class="tag ok">完了</span>':'<span class="tag wn">作業中</span>')+esc(mo+(r.target||'メーカー未入力'))+'</div><div class="l2">'+esc(A.l2(r))+'</div></div><div class="rr">'+rt+'</div></div>'}
+ if(a==='shiryo')return'<div class="row" data-act="open" data-app="shiryo" data-id="'+r.id+'"><div class="rl"><div class="l1">'+(showApp?'<span class="tag gr">'+A.name+'</span>':'')+esc(r.cat||'未分類')+(r.builtin?'':' <span class="tag wn">自分</span>')+'</div><div class="l2" style="font-size:14px;color:var(--ink)">'+esc(r.title)+'</div></div><div class="rr">'+(r.fav?'<span style="color:#e6a700;font-size:18px">★</span>':'')+'</div></div>';
+ if(a==='yotei'){var dd=pd(r.date);return'<div class="row" data-act="open" data-app="yotei" data-id="'+r.id+'"><div class="rl"><div class="l1">'+(showApp?'<span class="tag gr">'+A.name+'</span>':'')+(r.closed?'<span class="tag ok">完了</span>':'')+(dd.getMonth()+1)+'/'+dd.getDate()+'('+WD[dd.getDay()]+') <b>'+(r.time||'終日')+'</b>'+(r.place?'　📍'+esc(r.place):'')+'</div><div class="l2" style="font-size:14px;color:var(--ink)">'+esc(r.title)+'</div></div><div class="rr">'+(r.closed?'':ycd(r))+'</div></div>'}
+ if(a==='memo')return'<div class="row" data-act="open" data-app="memo" data-id="'+r.id+'"><div class="rl"><div class="l1">'+(showApp?'<span class="tag gr">'+A.name+'</span>':'')+'<b>'+esc(r.title||'（写真のみ）')+'</b></div>'+(r.detail?'<div class="l2">'+esc(String(r.detail).replace(/\n/g,' '))+'</div>':'')+'</div><div class="rr">'+rt+(r.photos&&r.photos.length?' 📷':'')+'</div></div>';
+ return'<div class="row" data-act="open" data-app="'+a+'" data-id="'+r.id+'"><div class="rl"><div class="l1">'+(showApp?'<span class="tag gr">'+A.name+'</span>':'')+st+(a==='jisho'?esc((r.cat||'未分類')+(r.minor?' ＞ '+r.minor:'')):esc(r.target||'対象なし')+'・'+esc(r.cat||'未分類'))+'</div><div class="l2">'+esc(A.l2(r))+'</div></div><div class="rr">'+rt+'</div></div>'}
+function yat(r){return new Date(r.date+'T'+(r.time||'23:59'))}
+function ycd(r){var now=new Date(),dd=Math.round((pd(r.date)-pd(today()))/864e5);if(dd<0)return'<span class="due bad">過ぎています</span>';if(dd===0){if(!r.time)return'今日';var m=Math.round((new Date(r.date+'T'+r.time)-now)/6e4);if(m<=0)return'いま';if(m<60)return'あと'+m+'分';return'あと'+Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')}return dd===1?'明日':'あと'+dd+'日'}
+function nextEv(){var now=new Date(),td=today();return S.yotei.filter(function(r){return!r.closed&&(yat(r)>=now||r.date===td)}).sort(function(x,y){return(x.date+(x.time||'00:00')).localeCompare(y.date+(y.time||'00:00'))})[0]}
+function nextCard(){var u=nextEv();if(!u)return'<div class="card note" style="text-align:center">これからの予定はありません</div>';var d=pd(u.date);return'<div data-act="open" data-app="yotei" data-id="'+u.id+'" style="background:var(--accent);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer"><div style="font-size:12px;opacity:.85">次の予定</div><div style="font-size:22px;font-weight:800;line-height:1.25">'+esc(u.title)+'</div><div style="font-size:14px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+(u.time||'終日')+(u.place?'　📍'+esc(u.place):'')+'</div><span style="display:inline-block;background:#fff3;border-radius:10px;padding:1px 10px;margin-top:4px;font-weight:700">'+ycd(u).replace(/<[^>]+>/g,'')+'</span></div>'}
+function listRecs(a){var A=app(a);var rs=S[a].filter(function(r){
+ if(view.cat&&r.cat!==view.cat)return false;
+ if(A.st&&view.st==='open'&&r.closed)return false;if(A.st&&view.st==='done'&&!r.closed)return false;if(A.gst&&view.st==='open'&&r.moved)return false;if(A.gst&&view.st==='moved'&&!r.moved)return false;
+ return view.q?match(r,view.q):true});
+ if(a==='yotei'){rs.sort(function(x,y){return(x.date+(x.time||'00:00')).localeCompare(y.date+(y.time||'00:00'))});if(view.st==='done')rs.reverse()}else if(a==='shiryo'){var ci=function(c){var i=SHIRYO_CATS.indexOf(c);return i<0?99:i};rs.sort(function(x,y){return(y.fav?1:0)-(x.fav?1:0)||ci(x.cat)-ci(y.cat)||(x.ord==null?1e9:x.ord)-(y.ord==null?1e9:y.ord)})}else rs.sort(function(x,y){return a==='memo'?(y.cr||y.upd||'').localeCompare(x.cr||x.upd||''):(y.upd||'').localeCompare(x.upd||'')});
+ return rs}
+function listRows(a){var rs=listRecs(a);return rs.length?rs.map(function(r){return rowHtml(a,r)}).join(''):'<div class="pad note">該当なし</div>'}
+function pageSeq(){var a=view.app,ids=(view.seq||[]).filter(function(i){return S[a].some(function(r){return r.id===i})});if(ids.indexOf(view.id)<0){var sv={q:view.q,cat:view.cat,st:view.st};Object.assign(view,{q:'',cat:'',st:'all'});ids=listRecs(a).map(function(r){return r.id});Object.assign(view,sv)}return ids}
+function pageBar(){var ids=pageSeq(),i=ids.indexOf(view.id);if(ids.length<2||i<0)return'';return'<div class="pgbar"><button class="ib" data-act="pgprev"'+(i?'':' disabled')+'>‹ 前のページ</button><span class="note">'+(i+1)+' / '+ids.length+'　（左右にスワイプでめくる）</span><button class="ib" data-act="pgnext"'+(i<ids.length-1?'':' disabled')+'>次のページ ›</button></div>'}
+function flipTab(dir){var ids=['home'].concat(visApps().map(function(A){return A.id})),cur=view.screen==='home'?0:ids.indexOf(view.app),j=cur+dir;if(cur<0||j<0||j>=ids.length)return;nav.length=0;if(j===0)Object.assign(view,{screen:'home',dlg:null});else Object.assign(view,{screen:'app',app:ids[j],q:'',cat:'',st:'open',dlg:null,pp:[],ptext:'',pk:''});view.flip=dir>0?'l':'r';render();window.scrollTo(0,0)}
+function flipPage(dir){if(view.screen!=='detail'||view.dlg||view.locked)return;var ids=pageSeq(),i=ids.indexOf(view.id),j=i+dir;if(i<0||j<0||j>=ids.length)return;view.id=ids[j];view.flip=dir>0?'l':'r';view.scrollEnd=false;render();window.scrollTo(0,0)}
+function globalRows(){var q=view.gq.trim();if(!q)return'';var h='';APPS.forEach(function(A){S[A.id].forEach(function(r){if(match(r,q))h+=rowHtml(A.id,r,true)})});return h||'<div class="pad note">見つかりません</div>'}
+function storeCount(n){return APPS.reduce(function(s,A){return s+S[A.id].filter(function(r){return r.target===n}).length},0)}
+
+var SCHEMA=2;
+var SHIRYO_CATS=["ビジネス用語", "一般常識", "年中行事・記念日", "地域の行事", "祝日・暦", "単位・数字", "税・保険・労務", "都道府県・郵便・電話"];
+var SHIRYO_BASE=[["ビジネス用語","稟議（りんぎ）","担当者が案を書面にし、関係者に順に回して承認（決裁）をもらう手続き。稟議書で回す。",0,0,"りんぎ 決裁 承認"],["ビジネス用語","決裁・決済","決裁＝上司や責任者が案を認めて決めること。決済＝代金の支払いで取引を終えること。字が違うので注意。",0,0,"けっさい"],["ビジネス用語","根回し","会議や決定の前に、関係者へ前もって説明して了解を得ておくこと。",0,0,"ねまわし"],["ビジネス用語","報連相（ほうれんそう）","報告・連絡・相談の略。仕事の基本の動き方。",0,0,"ほうれんそう"],["ビジネス用語","PDCA","Plan（計画）→Do（実行）→Check（確認）→Action（改善）を繰り返して仕事を良くする考え方。",0,0,"ぴーでぃーしーえー"],["ビジネス用語","KPI / KGI","KGI＝最終目標の指標（例：年間売上）。KPI＝そこへ向かう途中の指標（例：月の来店数）。",0,0,"けーぴーあい"],["ビジネス用語","ROI（投資利益率）","かけたお金に対して、どれだけ利益が出たか。（利益÷投資額）",0,0,"ろい 投資対効果"],["ビジネス用語","BCP（事業継続計画）","災害や事故があっても、事業を続ける・早く戻すための計画。",0,0,"びーしーぴー 防災"],["ビジネス用語","コンプライアンス","法令や社内ルール、社会のルールを守って仕事をすること。",0,0,"法令遵守"],["ビジネス用語","ガバナンス","会社が正しく運営されるように、管理・監督する仕組み。",0,0,"企業統治"],["ビジネス用語","CSR / SDGs","CSR＝会社の社会的責任。SDGs＝2030年までの世界共通の17の目標。",0,0,"しーえすあーる"],["ビジネス用語","DX","デジタル技術で、仕事のやり方や会社の仕組みを変えること。",0,0,"でぃーえっくす デジタル"],["ビジネス用語","アウトソーシング","仕事の一部を、外部の会社に任せること。外注・業務委託。",0,0,"外注 委託"],["ビジネス用語","エビデンス","証拠・根拠。やり取りの記録、書類、写真など。",0,0,"証拠 記録"],["ビジネス用語","アサイン","仕事や担当を割り当てること。",0,0,"割当 担当"],["ビジネス用語","コミット","責任をもって約束すること。",0,0,"約束"],["ビジネス用語","ペンディング","保留。結論を出さずに、いったん止めておくこと。",0,0,"保留"],["ビジネス用語","ブラッシュアップ","内容をさらに磨いて、良くすること。",0,0,"改善"],["ビジネス用語","フィックス","内容や日程を、最終的に決めること。",0,0,"確定"],["ビジネス用語","リスケ","リスケジュール。日程や予定を組み直すこと。",0,0,"日程変更"],["ビジネス用語","アジェンダ","会議の議題・予定表。事前に配る。",0,0,"議題"],["ビジネス用語","議事録","会議の日時・出席者・決まったことを記録した文書。",0,0,"ぎじろく"],["ビジネス用語","見積書","金額や条件を、先に相手へ示す書類。承諾されると発注へ進む。",0,0,"みつもり"],["ビジネス用語","相見積（あいみつ）","複数の業者から見積をとって、比べること。",0,0,"あいみつ 比較"],["ビジネス用語","発注書・注文請書","発注書＝買う側が注文を出す書類。注文請書＝売る側が注文を受けたと返す書類。",0,0,"はっちゅう"],["ビジネス用語","納品書・検収","納品書＝品物を納めたときの書類。検収＝受け取った側が、中身・数量を確認して受け入れること。",0,0,"けんしゅう"],["ビジネス用語","請求書・領収書","請求書＝代金を請求する書類。領収書＝支払いを受けた証明。",0,0,"りょうしゅう"],["ビジネス用語","支払条件（締め・支払日）","例：「月末締め翌月末払い」＝月末までの分を、翌月末に支払う。",0,0,"しめ しはらい 締め日"],["ビジネス用語","与信","取引先に、後払いで売っても大丈夫かという信用。与信限度額＝その相手に貸せる上限。",0,0,"よしん"],["ビジネス用語","売掛金・買掛金","売掛金＝売ったが、まだ受け取っていない代金。買掛金＝買ったが、まだ払っていない代金。",0,0,"うりかけ かいかけ"],["ビジネス用語","債権・債務","債権＝お金などを請求できる権利。債務＝支払う義務。",0,0,"さいけん さいむ"],["ビジネス用語","仕入・原価","仕入＝売るために買うこと。原価＝商品や景品を用意するためにかかった費用。",0,0,"しいれ げんか"],["ビジネス用語","粗利（粗利益）","売上から原価を引いた利益。店の儲けの基本の数字。",0,0,"あらり 売上総利益"],["ビジネス用語","営業利益・経常利益","営業利益＝本業の儲け（粗利－販売費・一般管理費）。経常利益＝営業利益に、利息など本業以外の収支を加えたもの。",0,0,"えいぎょうりえき"],["ビジネス用語","損益分岐点","売上が、かかった費用とちょうど同じになる点。これを超えると利益が出る。",0,0,"そんえきぶんきてん"],["ビジネス用語","減価償却","長く使う設備や機械の購入費を、使う期間に分けて、少しずつ費用にしていくこと。",0,0,"げんかしょうきゃく 固定資産"],["ビジネス用語","固定資産・リース","固定資産＝長く使う設備・機械・建物。リース＝借りて使い、料金を払う契約。",0,0,"こていしさん"],["ビジネス用語","予実管理","予算（計画）と、実績を比べて、ずれを確認すること。",0,0,"よじつ 予算"],["ビジネス用語","前年同月比","去年の同じ月と比べた割合。季節の違いを除いて、増減を見られる。",0,0,"ぜんねんどうげつひ 前年比"],["ビジネス用語","概算払い・仮払い・立替","概算払い＝金額が決まる前に、見込みで先に払うこと。仮払い＝出張などの費用を前もって渡すこと。立替＝自分のお金で先に払って、あとで精算すること。",0,0,"かりばらい たてかえ"],["ビジネス用語","就業規則","労働時間・休日・賃金・服務など、会社の働く上のルールを定めたもの。常時10人以上で、労働基準監督署への届出が必要。",0,0,"しゅうぎょうきそく"],["ビジネス用語","36協定（さぶろく）","法定の労働時間を超えて残業や休日労働をさせるために、労使で結んで、労働基準監督署へ届ける協定。",0,0,"さぶろくきょうてい 時間外"],["ビジネス用語","人事用語：採用・配置・異動・昇格・降格","採用＝雇い入れ。配置・異動＝担当や場所を変えること。昇格＝等級（資格）が上がること。昇進＝役職が上がること。",0,0,"じんじ"],["ビジネス用語","総務の仕事（目安）","庶務、会社の備品・施設の管理、契約・文書の管理、株主・取引先の対応、行事、防災、トラブルの窓口など、他の部署に属さない仕事。",0,0,"そうむ 庶務"],["ビジネス用語","ファシリティマネジメント","建物・設備・環境を、会社全体で見て、良い状態で保つように管理すること。",0,0,"施設管理 設備"],["ビジネス用語","風営法","「風俗営業等の規制及び業務の適正化等に関する法律」。パチンコ店などの遊技場は、許可（4号営業）が必要で、営業時間・年齢・広告などの決まりがある。",0,0,"ふうえいほう 遊技場"],["ビジネス用語","遊技機・新台入替","パチンコ機・パチスロ機をまとめて遊技機という。新台入替＝新しい機種に入れ替えること。",0,0,"ゆうぎき しんだい"],["ビジネス用語","稼働・台粗（店舗でよく使う）","稼働＝遊技機がどれだけ使われているか。台粗＝1台あたりの粗利。店の状態を見る数字。",0,0,"かどう だいあら"],["ビジネス用語","中古機・リユース","使い終わった遊技機を、売る・買う・再利用すること。入替のときに、下取りやリユースの手続きがある。",0,0,"ちゅうこき"],["ビジネス用語","5S","整理・整頓・清掃・清潔・しつけ（習慣）。職場の基本の取り組み。",0,0,"ごえす 整理整頓"],["ビジネス用語","ヒヤリハット","事故にはならなかったが、「ヒヤッ」「ハッ」とした出来事。事故を防ぐために共有する。",0,0,"事故予防"],["ビジネス用語","OJT / Off-JT","OJT＝仕事をしながら教える育成。Off-JT＝研修など、仕事を離れて学ぶこと。",0,0,"おーじぇーてぃー 研修"],["ビジネス用語","MTG・1on1・共有","MTG＝ミーティング。1on1＝上司と部下が、1対1で話す時間。共有＝情報を相手に伝えて、知ってもらうこと。",0,0,"みーてぃんぐ"],["ビジネス用語","OK / NG / TBD","OK＝よい。NG＝よくない。TBD＝未定（To Be Determined）。",0,0,"えぬじー 未定"],["ビジネス用語","至急・大至急・ASAP","至急＝急ぎ。ASAP＝できるだけ早く。期限の日時をいっしょに書くと、伝わりやすい。",0,0,"あさっぷ 急ぎ"],["ビジネス用語","EOD / COB","EOD＝その日の終わりまで。COB＝営業時間の終わりまで。",0,0,"ええおーでぃー 期限"],["ビジネス用語","FYI / CC / BCC","FYI＝ご参考まで。CC＝同じメールを共有する宛先。BCC＝他の人には見えない宛先。",0,0,"えふわいあい メール"],["ビジネス用語","年度・会計年度・事業年度","年度＝期間の区切り。多くの会社は4月〜翌年3月。決算期は会社で違う。",0,0,"ねんど 決算"],["ビジネス用語","四半期（Q1〜Q4）","1年を3か月ずつに分けた期間。4月始まりなら Q1＝4〜6月、Q2＝7〜9月、Q3＝10〜12月、Q4＝1〜3月。",0,0,"しはんき"],["ビジネス用語","上期・下期","1年を半分に分けた前半・後半。4月始まりなら、上期＝4〜9月、下期＝10〜3月。",0,0,"かみき しもき"],["一般常識","敬語の3つの種類","尊敬語＝相手の動作を高める（例：いらっしゃる）。\n謙譲語＝自分の動作をへりくだる（例：伺う）。\n丁寧語＝ていねいに言う（例：です・ます）。",0,0,"けいご 尊敬語 謙譲語 丁寧語"],["一般常識","よく使う言葉の言いかえ（敬語）","行く：いらっしゃる／伺う・参る\n来る：いらっしゃる・お見えになる／伺う・参る\n言う：おっしゃる／申す・申し上げる\n見る：ご覧になる／拝見する\n食べる：召し上がる／いただく\nする：なさる／いたす\nいる：いらっしゃる／おる\n聞く：お聞きになる／伺う・拝聴する\nもらう：お受け取りになる／頂戴する\n知っている：ご存じ／存じている",0,0,"けいご 言い換え"],["一般常識","間違えやすい敬語","×ご苦労様です → ○お疲れ様です（目上の人には、ご苦労様は使わない）\n×了解しました → ○承知しました／かしこまりました\n×参考になりました → ○勉強になりました\n×おっしゃられる → ○おっしゃる（二重敬語）\n×ご利用になられる → ○ご利用になる\n×こちらでよろしかったでしょうか → ○こちらでよろしいでしょうか\n×させていただきます（多用）→ ○いたします",0,0,"けいご 二重敬語"],["一般常識","ビジネスメールの基本","件名：内容がひと目で分かるように。\n宛名：会社名・部署・名前・様。\n書き出し：お世話になっております。\n本文：結論→理由→お願いの順に、短く。\n結び：よろしくお願いいたします。\n署名：会社名・部署・名前・連絡先。\n返信は、できるだけ早く（遅くなるときは、その連絡を）。",0,0,"めーる"],["一般常識","電話のマナー","出たら、すぐ名乗る（例：「はい、○○の△△です」）。\n相手の会社名・名前・用件を、メモしながら聞く。\n取り次ぐときは、「少々お待ちください」。\n切るときは、かける側が先。迷ったら、相手が切ってから静かに置く。\n相手が不在のとき：戻り時間と、折り返しの要否を伝える。",0,0,"でんわ"],["一般常識","名刺交換","立って、両手で渡す。自分から先に出す（目下・訪問した側が先）。\n受け取ったら、名前を確認して、すぐにしまわない。\nテーブルの上に置くときは、席の順に並べる。\n帰るまで、大切に扱う。",0,0,"めいし"],["一般常識","席次（上座・下座）","会議室・応接室：入口から遠い席が上座。\n車：運転手が専属のときは、運転席の後ろが最上位、その隣、助手席が末席。自分で運転するときは、助手席が上位。\nエレベーター：操作盤の前が下座。\n和室：床の間の前が上座。",0,0,"じょうざ しもざ"],["一般常識","お辞儀の角度","会釈＝約15度（すれ違うとき）。\n敬礼＝約30度（挨拶・お客様を迎えるとき）。\n最敬礼＝約45度（お礼・お詫びのとき）。",0,0,"おじぎ"],["一般常識","ご祝儀・香典の目安（相場）","※地域・間柄で違います。目安です。\n結婚祝い：友人・同僚 3万円が一般的。親族は5万〜10万円。\n香典：友人・同僚・上司 5千円〜1万円。親族は1万円〜。\n出産祝い：5千円〜1万円。\n慶事は新札、弔事は新札を避ける（折り目をつけるか、使い古しを使う）。\n数字は、「4」「9」を避けるのが一般的。",0,0,"相場 お祝い"],["一般常識","香典の表書き","仏式：御霊前（四十九日まで）／御仏前（四十九日以降）。浄土真宗は、はじめから御仏前。\n神式：御玉串料・御榊料。\nキリスト教：御花料。\n宗派が分からないときは、「御香典」が使える（仏式のみ）。\n薄墨で書く（悲しみで墨が薄くなる意味）。",0,0,"ふくさ 葬儀"],["一般常識","水引（結び切り・蝶結び）","結び切り＝一度きりのこと（結婚・弔事・お見舞い）。\n蝶結び＝何度あってもよいこと（出産・入学・お礼など）。",0,0,"みずひき のし"],["一般常識","お見舞いのマナー","時間は短く、相手の体調を最優先に。\n鉢植えは避ける（「根付く」＝「寝付く」を連想）。\n香りの強い花や、シクラメン（「死」「苦」を連想）、菊は避ける。\n病院のルール（面会時間・持ち込み）を事前に確認。",0,0,""],["一般常識","長寿のお祝い","還暦＝60歳\n古希＝70歳\n喜寿＝77歳\n傘寿＝80歳\n米寿＝88歳\n卒寿＝90歳\n白寿＝99歳\n紀寿（百寿）＝100歳\n※数え年で祝う地域もあります。",0,0,"かんれき こき きじゅ"],["一般常識","結婚記念日の名前","1年：紙／2年：綿／3年：革／5年：木／10年：錫（アルミ）／15年：水晶／20年：磁器／25年：銀婚式／30年：真珠婚式／40年：ルビー婚式／50年：金婚式／60年：ダイヤモンド婚式",0,0,"けっこんきねんび"],["一般常識","時候の挨拶（月別の手紙の書き出し）","1月：新春の候／2月：立春の候／3月：早春の候／4月：春暖の候／5月：新緑の候／6月：梅雨の候／7月：盛夏の候／8月：残暑の候／9月：初秋の候／10月：秋晴の候／11月：晩秋の候／12月：師走の候",0,0,"じこう 挨拶 手紙"],["一般常識","お中元・お歳暮・暑中見舞い","お中元：7月初め〜15日ごろ（西日本は7月中旬〜8月15日ごろ）。\nお歳暮：12月初め〜20日ごろ。\n暑中見舞い：梅雨明け〜立秋（8月7日ごろ）まで。\n残暑見舞い：立秋以降〜8月末ごろまで。\n喪中の相手には、年賀状ではなく、寒中見舞いを。",0,0,"ちゅうげん せいぼ"],["一般常識","年賀状・寒中見舞い・喪中","年賀状：1月1日に届くよう、12月25日ごろまでに出す。松の内（1月7日まで）に届く。\n寒中見舞い：松の内が明けてから、立春（2月4日ごろ）まで。\n喪中はがき：11月〜12月初めまでに、年賀を欠く旨を知らせる。",0,0,"ねんがじょう"],["一般常識","休み・欠席の連絡の基本","できるだけ早く、電話で直接（急なときはメッセージも補う）。\n伝えること：理由（簡潔に）・いつまでか・仕事の引き継ぎ・連絡のとれるか。\n戻ったら、お礼とお詫びを一言。",0,0,""],["一般常識","お詫び・お礼の基本","お詫び：すぐ・正直に・原因と今後の対応をそろえて伝える。言い訳から始めない。\nお礼：その日のうちに、できれば相手に具体的に伝える（何が助かったか）。",0,0,""],["一般常識","消防・防災の基本","火災：まず「火事だ」と声を出し、119番。初期消火は無理のない範囲で。\n地震：まず身を守る（頭を守り、丈夫な机の下など）。揺れがおさまってから火の始末・出口の確保。\n避難：エレベーターは使わず、階段で。\n災害用伝言ダイヤル：171。",0,0,"ぼうさい ひなん 119"],["年中行事・記念日","1/1　元日・初詣","1月1日。1年の始まり。年賀状、おせち料理、初詣。三が日（1〜3日）に神社やお寺へお参りに行く。",1,1,""],["年中行事・記念日","1/7　人日の節句（七草がゆ）","1月7日。春の七草（セリ・ナズナ・ゴギョウ・ハコベラ・ホトケノザ・スズナ・スズシロ）が入ったおかゆを食べて、1年の無病を願う。松の内の終わり（地域により15日）。",1,7,""],["年中行事・記念日","1/11　鏡開き","1月11日ごろ（地域により15日・20日）。お正月に供えた鏡もちをおろして、お汁粉などにして食べる。刃物は使わず、手や木づちで割る。",1,11,""],["年中行事・記念日","1/15　小正月","1月15日。小豆がゆを食べる。どんど焼き（お正月飾りを焚く行事）を行う地域も多い。",1,15,""],["年中行事・記念日","1/20ごろ　大寒（だいかん）","1月20日ごろ。1年でいちばん寒い時期。寒稽古、寒仕込み（酒・味噌）。",1,20,""],["年中行事・記念日","1/31　（実務）法定調書・給与支払報告書の提出期限","1月31日。給与支払報告書（市区町村）と、法定調書合計表（税務署）の提出期限。休日の場合は、次の平日。",1,31,""],["年中行事・記念日","2/3ごろ　節分","2月3日ごろ（立春の前日）。豆まき（「鬼は外、福は内」）、恵方巻き、柊鰯。",2,3,""],["年中行事・記念日","2/4ごろ　立春","2月4日ごろ。暦の上で春が始まる日。八十八夜などは、この日から数える。",2,4,""],["年中行事・記念日","2/14　バレンタインデー","2月14日。チョコレートなどを贈る日（日本では、女性から男性へ贈る習慣が広まった）。",2,14,""],["年中行事・記念日","2/11　建国記念の日","2月11日。国民の祝日。",2,11,""],["年中行事・記念日","2/23　天皇誕生日","2月23日。国民の祝日。",2,23,""],["年中行事・記念日","3/3　上巳の節句（ひな祭り）","3月3日。女の子の成長と幸せを願う。ひな人形を飾り、ちらし寿司、ひなあられ、はまぐりのお吸い物。ひな人形は、3月3日の後は早めに片付ける。",3,3,""],["年中行事・記念日","3/14　ホワイトデー","3月14日。バレンタインデーのお返しをする日。",3,14,""],["年中行事・記念日","3/15まで　（実務）確定申告の期限","所得税の確定申告期間は、例年2月16日〜3月15日（休日のときは翌平日）。",3,15,""],["年中行事・記念日","3/21ごろ　春分の日・春の彼岸","3月21日ごろ。国民の祝日。春分の日を中日として、前後3日間の計7日間が彼岸。お墓参り、おはぎ（ぼたもち）。",3,21,""],["年中行事・記念日","3/31　年度末","3月31日。多くの会社・官公庁の会計年度の終わり。決算・棚卸し・人事異動の準備が重なる。",3,31,""],["年中行事・記念日","4/1　新年度・エイプリルフール","4月1日。新年度の始まり。入社式、新人研修、人事異動、社会保険・雇用保険の手続きなどが重なる。",4,1,""],["年中行事・記念日","4/8　花祭り（灌仏会）","4月8日。お釈迦さまの誕生日。甘茶をかけてお祝いする。",4,8,""],["年中行事・記念日","4/29　昭和の日","4月29日。国民の祝日。ゴールデンウィークの始まり。",4,29,""],["年中行事・記念日","5/2ごろ　八十八夜","5月2日ごろ（立春から88日目）。茶摘みの時期。「八十八夜の別れ霜」＝このころから遅霜の心配が減る。",5,2,""],["年中行事・記念日","5/3　憲法記念日・みどりの日・こどもの日","5月3日 憲法記念日、4日 みどりの日、5日 こどもの日。いずれも国民の祝日（ゴールデンウィーク）。",5,3,""],["年中行事・記念日","5/5　端午の節句","5月5日。男の子の成長を願う。鯉のぼり、五月人形、柏餅、ちまき、菖蒲湯。",5,5,""],["年中行事・記念日","5月第2日曜　母の日","5月の第2日曜日。母に感謝を伝える日。カーネーションを贈る。",5,9,""],["年中行事・記念日","6/1・10/1　衣替え","6月1日・10月1日が目安。制服・服装を、夏用・冬用に切り替える。",6,1,""],["年中行事・記念日","6/1〜7/10　（実務）労働保険の年度更新","例年6月1日〜7月10日。前年度の労働保険料の確定と、今年度の概算保険料の申告・納付。",6,1,""],["年中行事・記念日","6/10　時の記念日","6月10日。時間を大切にする日。",6,10,""],["年中行事・記念日","6月第3日曜　父の日","6月の第3日曜日。父に感謝を伝える日。",6,16,""],["年中行事・記念日","6/21ごろ　夏至","6月21日ごろ。1年で昼がいちばん長い日。",6,21,""],["年中行事・記念日","6/30　夏越の祓（なごしのはらえ）","6月30日。半年の穢れを祓う神事。茅の輪くぐり、水無月（和菓子）。",6,30,""],["年中行事・記念日","7/1〜10　（実務）算定基礎届","例年7月1日〜10日。社会保険料の基準になる報酬を、年金事務所へ届け出る。",7,1,""],["年中行事・記念日","7/7　七夕","7月7日。短冊に願いごとを書いて、笹に飾る。そうめんを食べる地域も。",7,7,""],["年中行事・記念日","7/10　（実務）源泉所得税の納期特例","7月10日（1〜6月分）と、翌年1月20日（7〜12月分）。納期の特例を受けている場合の納付期限。",7,10,""],["年中行事・記念日","7月初め〜15日　お中元","7月初め〜15日ごろ（西日本は7月中旬〜8月15日ごろ）。お世話になった人へ、夏の贈り物をする。",7,15,""],["年中行事・記念日","7月下旬〜　土用の丑の日","夏の土用（7月20日ごろ〜8月6日ごろ）の丑の日。うなぎを食べる習慣。年により丑の日は、1〜2回。",7,20,""],["年中行事・記念日","8/11　山の日","8月11日。国民の祝日。",8,11,""],["年中行事・記念日","8/13〜16　お盆","8月13日〜16日（月遅れのお盆。地域により7月13日〜16日）。迎え火・送り火、お墓参り。会社によっては、お盆休みがある。",8,13,""],["年中行事・記念日","8/15　終戦記念日","8月15日。",8,15,""],["年中行事・記念日","8/7ごろ　立秋・残暑見舞い","8月7日ごろ。暦の上で秋。このあとの挨拶状は、残暑見舞いになる。",8,7,""],["年中行事・記念日","9/1　防災の日","9月1日。関東大震災（1923年）にちなむ。防災訓練、備蓄品の点検（非常食・水・電池・懐中電灯）に良いタイミング。",9,1,""],["年中行事・記念日","9/9　重陽の節句（菊の節句）","9月9日。菊の花を飾り、菊酒を飲んで、長寿を願う。",9,9,""],["年中行事・記念日","9月第3月曜　敬老の日","9月の第3月曜日。国民の祝日。",9,15,""],["年中行事・記念日","9/23ごろ　秋分の日・秋の彼岸","9月23日ごろ。国民の祝日。秋分の日を中日として、前後3日間の計7日間が彼岸。お墓参り、おはぎ。",9,23,""],["年中行事・記念日","旧暦8/15　十五夜（中秋の名月）","旧暦8月15日。年により、9月中旬〜10月初め。お月見団子、すすきを供える。",9,17,""],["年中行事・記念日","10/1　衣替え・共同募金","10月1日。服装を冬用に切り替える。共同募金（赤い羽根）が始まる。",10,1,""],["年中行事・記念日","10/1　（実務）最低賃金の改定（目安）","地域別最低賃金は、毎年、10月ごろから順に改定される。パート・アルバイトの時給の見直しが必要。最新の金額は、厚生労働省・労働局で確認。",10,1,""],["年中行事・記念日","10/31　ハロウィン","10月31日。",10,31,""],["年中行事・記念日","11/3　文化の日","11月3日。国民の祝日。",11,3,""],["年中行事・記念日","11/15　七五三","11月15日。3歳・5歳・7歳の子の成長を祝い、神社へお参りする。千歳飴。",11,15,""],["年中行事・記念日","11/23　勤労感謝の日","11月23日。国民の祝日。",11,23,""],["年中行事・記念日","11月の酉の日　酉の市","11月の酉の日（年により2〜3回）。商売繁盛を願い、熊手を買う。",11,1,""],["年中行事・記念日","12月初め〜　お歳暮・年末の準備","お歳暮は、12月初め〜20日ごろ。年賀状は、25日ごろまでに出す。大掃除は、13日（正月事始め）以降から。",12,1,""],["年中行事・記念日","12/13　正月事始め","12月13日。お正月の準備を始める日。すす払い（大掃除）。",12,13,""],["年中行事・記念日","12/22ごろ　冬至","12月22日ごろ。1年で夜がいちばん長い日。かぼちゃを食べ、ゆず湯に入る習慣。",12,22,""],["年中行事・記念日","12/24　クリスマスイブ・クリスマス","12月24日・25日。",12,24,""],["年中行事・記念日","12/28　仕事納め・年末年始","官公庁は12月28日が仕事納め、1月4日が仕事始め（法律による）。会社は、それぞれ。年末年始の営業・休業日、人員の配置を、早めに確認。",12,28,""],["年中行事・記念日","12/31　大晦日","12月31日。年越しそば、除夜の鐘（108回）。",12,31,""],["年中行事・記念日","12月　（実務）年末調整","12月の給与で、1年間の源泉所得税を精算する。保険料控除・扶養控除などの書類を、11月ごろから集める。",12,1,""],["年中行事・記念日","自社の記念日（創立記念日・各店の開店日）","ここに、会社や各店の記念日を追加します。\n例：創立記念日、8店それぞれの開店日、社内の表彰日。\n追加するときは、「月」と「日」を入れると、ホームの「今月の行事」に出ます。",0,0,"創立 開店"],["地域の行事","（ここに地域のお祭り・イベントを追加します）","各店のある地域の、お祭り・花火大会・初詣の人出・商店街のイベントなどを追加します。\n追加するときは、「月」と「日」を入れると、ホームの「今月の行事」に出ます。\n例：○○神社の例大祭、○○花火大会、○○市の夏祭り。\n人が集まる日は、駐車場・混雑・警備・営業の影響を、事前に確認しておくと安心です。",0,0,"お祭り イベント 地域"],["祝日・暦","国民の祝日の一覧（日付の決まり）","1月1日 元日\n1月第2月曜 成人の日\n2月11日 建国記念の日\n2月23日 天皇誕生日\n3月20日ごろ 春分の日\n4月29日 昭和の日\n5月3日 憲法記念日\n5月4日 みどりの日\n5月5日 こどもの日\n7月第3月曜 海の日\n8月11日 山の日\n9月第3月曜 敬老の日\n9月23日ごろ 秋分の日\n10月第2月曜 スポーツの日\n11月3日 文化の日\n11月23日 勤労感謝の日\n\n祝日が日曜のときは、次の平日が休み（振替休日）。祝日にはさまれた平日も休み（国民の休日）。春分・秋分の日は、前年に国が発表する。",0,0,"しゅくじつ 休み"],["祝日・暦","2026年（令和8年）の祝日","1/1 元日\n1/12 成人の日\n2/11 建国記念の日\n2/23 天皇誕生日\n3/20 春分の日\n4/29 昭和の日\n5/3 憲法記念日\n5/4 みどりの日\n5/5 こどもの日\n5/6 振替休日（5/3が日曜のため）\n7/20 海の日\n8/11 山の日\n9/21 敬老の日\n9/22 国民の休日\n9/23 秋分の日\n10/12 スポーツの日\n11/3 文化の日\n11/23 勤労感謝の日\n※最新は、内閣府や国立天文台で確認。",0,0,"しゅくじつ 2026"],["祝日・暦","2027年（令和9年）の祝日","1/1 元日\n1/11 成人の日\n2/11 建国記念の日\n2/23 天皇誕生日\n3/21 春分の日\n3/22 振替休日（3/21が日曜のため）\n4/29 昭和の日\n5/3 憲法記念日\n5/4 みどりの日\n5/5 こどもの日\n7/19 海の日\n8/11 山の日\n9/20 敬老の日\n9/23 秋分の日\n10/11 スポーツの日\n11/3 文化の日\n11/23 勤労感謝の日\n※最新は、内閣府や国立天文台で確認。",0,0,"しゅくじつ 2027"],["祝日・暦","六曜（ろくよう）","先勝（せんしょう）：午前が吉、午後が凶。\n友引（ともびき）：友を引くとされ、葬式を避ける。\n先負（せんぶ）：午前が凶、午後が吉。\n仏滅（ぶつめつ）：何をするにも凶とされ、結婚式などを避ける人も。\n大安（たいあん）：1日中吉。結婚式・開店・契約などに選ばれる。\n赤口（しゃっこう）：正午ごろだけ吉、あとは凶。\n※科学的な根拠はなく、慣習です。",0,0,"ろくよう 大安 仏滅 友引"],["祝日・暦","雑節（ざっせつ）","節分：立春の前日。\n彼岸：春分・秋分の前後3日間ずつ（計7日間）。\n八十八夜：立春から88日目（5月2日ごろ）。\n入梅：梅雨入りの目安（6月11日ごろ）。\n半夏生：夏至から11日目（7月2日ごろ）。\n土用：立春・立夏・立秋・立冬の前の、各18日間ほど。\n二百十日：立春から210日目（9月1日ごろ）。台風の多い時期の目安。",0,0,"ざっせつ"],["祝日・暦","十二支と干支（今年・来年）","子（ね）・丑（うし）・寅（とら）・卯（う）・辰（たつ）・巳（み）・午（うま）・未（ひつじ）・申（さる）・酉（とり）・戌（いぬ）・亥（い）\n2026年＝丙午（ひのえうま）\n2027年＝丁未（ひのとひつじ）\n2028年＝戊申（つちのえさる）",0,0,"えと"],["祝日・暦","和暦の早見","令和：2019年5月1日〜 （令和n年＝西暦−2018）\n平成：1989年1月8日〜2019年4月30日 （平成n年＝西暦−1988）\n昭和：1926年12月25日〜1989年1月7日 （昭和n年＝西暦−1925）\n大正：1912年7月30日〜1926年12月24日",0,0,"われき 元号"],["祝日・暦","月の異名（旧暦の呼び名）","1月 睦月（むつき）／2月 如月（きさらぎ）／3月 弥生（やよい）／4月 卯月（うづき）／5月 皐月（さつき）／6月 水無月（みなづき）／7月 文月（ふみづき）／8月 葉月（はづき）／9月 長月（ながつき）／10月 神無月（かんなづき）／11月 霜月（しもつき）／12月 師走（しわす）",0,0,"いみょう 和風月名"],["祝日・暦","二十四節気：小寒（1/5ごろ）","寒さが本格的に始まる。寒の入り。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：大寒（1/20ごろ）","1年でいちばん寒い時期。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：立春（2/4ごろ）","暦の上で春が始まる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：雨水（2/19ごろ）","雪が雨に変わる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：啓蟄（3/6ごろ）","冬ごもりの虫が、地上に出る。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：春分（3/21ごろ）","昼と夜の長さが、ほぼ同じ。彼岸の中日。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：清明（4/5ごろ）","草木が生き生きとして、清らかな空気になる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：穀雨（4/20ごろ）","穀物をうるおす雨が降る。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：立夏（5/6ごろ）","暦の上で夏が始まる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：小満（5/21ごろ）","草木が茂り、天地に満ち始める。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：芒種（6/6ごろ）","稲などの種をまく時期。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：夏至（6/21ごろ）","昼がいちばん長い。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：小暑（7/7ごろ）","暑さが本格的になり始める。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：大暑（7/23ごろ）","1年でいちばん暑い時期。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：立秋（8/7ごろ）","暦の上で秋が始まる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：処暑（8/23ごろ）","暑さがおさまる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：白露（9/8ごろ）","草に白い露がつく。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：秋分（9/23ごろ）","昼と夜の長さが、ほぼ同じ。彼岸の中日。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：寒露（10/8ごろ）","冷たい露が降りる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：霜降（10/23ごろ）","霜が降り始める。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：立冬（11/7ごろ）","暦の上で冬が始まる。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：小雪（11/22ごろ）","雪が降り始める。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：大雪（12/7ごろ）","雪が本格的に降り始める。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["祝日・暦","二十四節気：冬至（12/22ごろ）","夜がいちばん長い。ゆず湯・かぼちゃ。\n年により、1日ほどずれる。",0,0,"にじゅうしせっき"],["単位・数字","長さ・面積の昔の単位","1寸＝約3.03cm\n1尺＝約30.3cm（10寸）\n1間＝約1.818m（6尺）\n1坪＝約3.31㎡（1間×1間）\n1畳＝約1.62㎡（地域・規格で1.5〜1.8㎡）\n1反＝約991.7㎡（300坪）\n1町＝約9917㎡（10反）",0,0,"つぼ たたみ 尺 間"],["単位・数字","重さ・体積の昔の単位","1貫＝3.75kg\n1匁（もんめ）＝3.75g\n1斤（きん）＝600g（食パンの1斤は、340g以上）\n1合＝約180mL\n1升＝約1.8L（10合）\n1斗＝約18L（10升）",0,0,"かん しょう"],["単位・数字","長さ・面積・体積の基本","1km＝1000m／1m＝100cm＝1000mm\n1㎡＝10000㎠\n1a（アール）＝100㎡／1ha（ヘクタール）＝10000㎡\n1L＝1000mL／1㎥＝1000L\n1kg＝1000g／1t＝1000kg",0,0,"たんい"],["単位・数字","温度・電気・データ量","華氏（°F）＝摂氏（°C）×9÷5＋32\n電力（W）＝電圧（V）×電流（A）\n電力量（kWh）＝電力（kW）×時間（h）\n1KB＝1000B（1024Bとする場合も）\n1MB＝1000KB／1GB＝1000MB／1TB＝1000GB",0,0,"おんど でんき"],["単位・数字","大きな数の読み方","万＝10の4乗（1万）\n億＝10の8乗（1億＝1万万）\n兆＝10の12乗\n京（けい）＝10の16乗\n千円＝1,000円／万円＝10,000円／百万円＝1,000,000円",0,0,"おく ちょう"],["単位・数字","日付の読み方","1日 ついたち／2日 ふつか／3日 みっか／4日 よっか／5日 いつか／6日 むいか／7日 なのか／8日 ようか／9日 ここのか／10日 とおか／14日 じゅうよっか／20日 はつか／24日 にじゅうよっか／月末 つきずえ／晦日 みそか／大晦日 おおみそか",0,0,"ひづけ"],["単位・数字","金額の書き方（大字）","壱（1）・弐（2）・参（3）・四（4）・伍（5）・拾（10）・百・千・萬（万）\n契約書や領収書で、書き換えを防ぐために使うことがある。\n例：金参拾万円也",0,0,"だいじ 漢数字"],["単位・数字","数え方（助数詞）","本：細長いもの。1本（いっぽん）、3本（さんぼん）。\n台：機械・車。パチンコ・パチスロ機も「台」。\n枚：薄いもの。／冊：本。／件：事柄。\n匹・頭・羽：動物。\n箱・箇所：数える対象で。",0,0,"じょすうし"],["単位・数字","パーセントの計算","○％の増加：元の値×（1＋○/100）\n○％の減少：元の値×（1−○/100）\n割合：部分÷全体×100\n消費税10％：税抜×1.1＝税込／税込÷1.1＝税抜\n消費税8％（軽減）：税抜×1.08",0,0,"わりあい 税込"],["税・保険・労務","法定労働時間と休憩・休日","法定労働時間：1日8時間、1週40時間。\n休憩：6時間を超えると45分以上、8時間を超えると60分以上（勤務の途中に、一斉に）。\n休日：週に1日以上（または4週に4日以上）。\n※最新・詳細は、厚生労働省・労働基準監督署で確認。",0,0,"ろうどうじかん きゅうけい"],["税・保険・労務","割増賃金（残業代）の率","時間外（法定の8時間・週40時間を超える）：25％以上。\n月60時間を超える時間外：50％以上（中小企業も適用）。\n法定休日の労働：35％以上。\n深夜（22時〜翌5時）：25％以上（時間外と重なれば50％以上）。",0,0,"ざんぎょう わりまし"],["税・保険・労務","時間外労働の上限（36協定）","原則：月45時間・年360時間まで。\n特別条項（臨時の特別な事情）：年720時間以内、月100時間未満（休日労働を含む）、2〜6か月の平均が80時間以内、月45時間超は年6回まで。",0,0,"さぶろく"],["税・保険・労務","年次有給休暇（付与日数）","半年（6か月）継続勤務し、全労働日の8割以上出勤で、10日。\n以降、1年6か月：11日／2年6か月：12日／3年6か月：14日／4年6か月：16日／5年6か月：18日／6年6か月以上：20日。\n年10日以上付与される人には、年5日の取得が義務。\n時効は2年。",0,0,"ゆうきゅう"],["税・保険・労務","社会保険・労働保険の種類","社会保険：健康保険、厚生年金保険、（40〜64歳は）介護保険。\n労働保険：雇用保険、労災保険。\n労災保険は、全額、事業主負担。保険料率は、毎年・制度ごとに改定されるので、最新の料率を確認。",0,0,"しゃほ 雇用保険 労災"],["税・保険・労務","入社・退社の手続き（目安の期限）","社会保険の資格取得届：入社から5日以内。\n雇用保険の資格取得届：入社の翌月10日まで。\n資格喪失届（社会保険）：退職から5日以内。\n雇用保険の資格喪失届：退職の翌日から10日以内。\n離職票：本人の希望などによる。\n※詳細は、年金事務所・ハローワークで確認。",0,0,"にゅうしゃ たいしゃ"],["税・保険・労務","毎年・毎月の総務・人事の定例","毎月：給与計算、源泉所得税・住民税の納付（翌月10日）、社会保険料の納付（月末）。\n1月：給与支払報告書・法定調書（1/31）。\n4月：新入社員の手続き。\n6〜7月：労働保険の年度更新（6/1〜7/10）、算定基礎届（7/1〜10）。\n10月：最低賃金の改定の確認。\n11〜12月：年末調整の準備。\n12月：賞与の支払いと、賞与支払届（支給から5日以内）。",0,0,"ていれい 年間"],["税・保険・労務","消費税・インボイス","標準税率10％、軽減税率8％（飲食料品など）。\n2023年10月から、インボイス制度（適格請求書等保存方式）。仕入税額控除を受けるには、登録番号（Tから始まる13桁）のある請求書が必要。",0,0,"しょうひぜい インボイス"],["税・保険・労務","源泉徴収・年末調整・住民税","源泉徴収：給与を払うときに、会社が所得税を差し引いて、納めること。\n年末調整：12月の給与で、1年間の所得税を精算する。\n住民税：前年の所得にかかり、6月から翌年5月まで給与から天引き（特別徴収）。",0,0,"げんせん ねんまつちょうせい"],["税・保険・労務","産休・育休・介護休業の基本","産前休業：出産予定日の6週間前（双子以上は14週間前）から。\n産後休業：出産の翌日から8週間。\n育児休業：原則、子が1歳になるまで（条件により最長2歳まで）。\n介護休業：対象家族1人につき、通算93日まで。\n※くわしい条件は、厚生労働省・会社の規定で確認。",0,0,"さんきゅう いくきゅう"],["税・保険・労務","解雇・退職の基本","解雇予告：30日前までに予告するか、30日分以上の平均賃金（解雇予告手当）を払う。\n退職：期間の定めのない雇用は、原則、2週間前までに申し出る（会社の規則を確認）。\n定年は、60歳以上。65歳までの雇用確保の措置が必要。",0,0,"かいこ たいしょく"],["税・保険・労務","年少者・遊技場の従業員（注意）","18歳未満は、深夜（22時〜翌5時）の労働が禁止。\n遊技場（パチンコ店など）は、風営法で、18歳未満の者を客として入れること、従業者として使うことが禁止されている。\n年齢確認の書類を、必ず確認する。",0,0,"ねんしょうしゃ 風営法"],["税・保険・労務","健康診断・ストレスチェック","定期健康診断：常時使用する労働者に、年1回（深夜業などは6か月ごと）。\nストレスチェック：従業員50人以上の事業場は、年1回の実施が義務。\n結果の保存：健診結果は5年間。",0,0,"けんしん"],["税・保険・労務","最低賃金","都道府県ごとの「地域別最低賃金」が、毎年、10月ごろから改定される（時間額）。\n正社員・パート・アルバイト、すべてに適用。時給・月給を、時間あたりに換算して確認。\n最新の金額は、厚生労働省・都道府県労働局で確認。",0,0,"さいちん 時給"],["都道府県・郵便・電話","都道府県の一覧（地方別・47）","【北海道・東北】北海道／青森／岩手／宮城／秋田／山形／福島\n【関東】茨城／栃木／群馬／埼玉／千葉／東京／神奈川\n【中部】新潟／富山／石川／福井／山梨／長野／岐阜／静岡／愛知\n【近畿】三重／滋賀／京都／大阪／兵庫／奈良／和歌山\n【中国】鳥取／島根／岡山／広島／山口\n【四国】徳島／香川／愛媛／高知\n【九州・沖縄】福岡／佐賀／長崎／熊本／大分／宮崎／鹿児島／沖縄",0,0,"とどうふけん 地方"],["都道府県・郵便・電話","都道府県コード（JIS）","01北海道 02青森 03岩手 04宮城 05秋田 06山形 07福島 08茨城 09栃木 10群馬 11埼玉 12千葉 13東京 14神奈川 15新潟 16富山 17石川 18福井 19山梨 20長野 21岐阜 22静岡 23愛知 24三重 25滋賀 26京都 27大阪 28兵庫 29奈良 30和歌山 31鳥取 32島根 33岡山 34広島 35山口 36徳島 37香川 38愛媛 39高知 40福岡 41佐賀 42長崎 43熊本 44大分 45宮崎 46鹿児島 47沖縄",0,0,"こーど"],["都道府県・郵便・電話","郵便番号","7桁（3桁＋4桁）。最初の数字が、大まかな地域。\n住所と郵便番号は、日本郵便の郵便番号検索で確認できる。\n料金・サイズの決まりは、変更されるので、日本郵便で最新を確認。",0,0,"ゆうびん"],["都道府県・郵便・電話","電話番号の種類","市外局番の例：03 東京／06 大阪／052 名古屋／011 札幌／022 仙台／045 横浜／075 京都／078 神戸／082 広島／092 福岡\n携帯電話：070・080・090\nIP電話：050\nフリーダイヤル：0120・0800（通話料は、かけられた側）\nナビダイヤル：0570",0,0,"でんわ 市外局番"],["都道府県・郵便・電話","緊急・相談の電話番号","110 警察\n119 消防・救急\n118 海上保安庁\n171 災害用伝言ダイヤル\n188 消費者ホットライン\n#7119 救急安心センター（地域により）\n#8000 子ども医療電話相談\n#9110 警察相談専用電話",0,0,"きんきゅう 110 119"]];
+function ensureSeed(){S.shiryo=S.shiryo||[];S.shiryoGone=S.shiryoGone||[];var have={};S.shiryo.forEach(function(r){have[r.id]=1});(S.trash||[]).forEach(function(t){if(t.app==='shiryo')have[t.rec.id]=1});
+ SHIRYO_BASE.forEach(function(b,i){var id='b-'+i;if(have[id]||S.shiryoGone.indexOf(id)>=0)return;S.shiryo.push({id:id,cat:b[0],title:b[1],detail:b[2],mon:b[3]||'',day:b[4]||'',kw:b[5]||'',fav:false,ord:i,builtin:true,upd:'2026-12-27 00:00'})});
+ S.cats.shiryo=SHIRYO_CATS.slice()}
+function monthCard(){var m=new Date().getMonth()+1,rs=S.shiryo.filter(function(r){return+r.mon===m&&(r.cat==='年中行事・記念日'||r.cat==='地域の行事')}).sort(function(x,y){return(+x.day||0)-(+y.day||0)});if(!rs.length)return'';
+ return'<div class="card"><div class="dt">'+m+'月の行事・記念日</div>'+rs.slice(0,8).map(function(r){return'<div data-act="open" data-app="shiryo" data-id="'+r.id+'" style="padding:3px 0;cursor:pointer">'+esc(r.title)+'</div>'}).join('')+(rs.length>8?'<div class="note">ほか'+(rs.length-8)+'件（手帳資料で見られます）</div>':'')+'</div>'}
+function pinHash(p){var h=5381,t='techo:'+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return String(h)}
+function daysSince(a){if(!a)return null;return Math.floor((pd(today())-pd(a.slice(0,10)))/864e5)}
+function trashPurge(){var lim=30;S.trash=(S.trash||[]).filter(function(t){var d=daysSince(t.at);return d===null||d<lim})}
+function bkBanner(){if(view.bkHide)return'';if(!['memo','price','genba','trouble','kikai','yotei','jisho'].some(function(k){return(S[k]||[]).length}))return'';var d=daysSince(S.settings.lastBackup);if(d!==null&&d<14)return'';return'<div class="card" style="border-color:var(--warn,#c60)"><b>バックアップを保存しましょう</b><div class="note">'+(d===null?'まだ保存していません。':'最後の保存から'+d+'日たっています。')+'</div><div class="btns"><button class="btn pri" data-act="backup">いま保存する</button><button class="btn" data-act="bkhide">あとで</button></div></div>'}
+function todayCard(){var t=today(),ev=S.yotei.filter(function(r){return r.date===t&&!r.closed}).sort(function(a,b){return(a.time||'').localeCompare(b.time||'')}),dues=[];APPS.forEach(function(A){if(A.id==='yotei')return;S[A.id].forEach(function(r){var d=dueInfo(r);if(d&&d.df<=0)dues.push([A,r,d])})});var wk=S.kikai.filter(function(r){return!r.closed}).length;
+ var h='<div class="card"><div class="dt">今日（'+fmtD(t)+'）</div>';
+ h+='<div class="kv"><b style="min-width:84px">今日の予定</b><span style="flex:1">'+(ev.length?ev.map(function(r){return esc((r.time||'終日')+' '+r.title)}).join('<br>'):'なし')+'</span></div>';
+ h+='<div class="kv"><b style="min-width:84px">期限</b><span style="flex:1">'+(dues.length?dues.slice(0,4).map(function(x){return'<span data-act="open" data-app="'+x[0].id+'" data-id="'+x[1].id+'" style="cursor:pointer">'+(x[2].df<0?'⚠ ':'')+esc(x[0].name+'：'+x[1].title)+'</span>'}).join('<br>')+(dues.length>4?'<br>ほか'+(dues.length-4)+'件':''):'今日までのものはありません')+'</span></div>';
+ h+='<div class="kv"><b style="min-width:84px">作業中</b><span style="flex:1">機械メモ '+wk+'件</span></div></div>';return h}
+function lockHtml(){return'<div style="position:fixed;inset:0;background:var(--bg,#fff);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px"><div style="font-size:22px;font-weight:800">業務手帳</div><div class="note">暗証番号を入れてください</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" style="font-size:28px;text-align:center;width:180px;letter-spacing:8px"><div id="pinerr" class="due bad"></div><button class="btn pri" data-act="unlock" style="min-width:160px">開く</button></div>'}
+var CHANGES=[['v1.5（本番）','本番版。データは端末に保存。オフラインでも使えます'],['v1.5','カレンダー（月・週）、ノート（日付順の1冊）、一覧で左右スワイプして隣のアプリへ'],['v1.4','詳細ページを左右スワイプでめくれる（前のページ・次のページ）。ページ番号を表示'],['v1.3','手帳モード（革の手帳風の見た目と、右端のインデックスタブ）を追加。設定でオン・オフ'],['v1.2','スワイプで1つ前の画面に戻れる（画面の左端から右へ／iPhoneの戻る操作）'],['v1.1','手帳資料を追加（ビジネス用語・一般常識・年中行事・祝日と暦・単位・税と労務・都道府県と電話）。ホームに「今月の行事」'],['v0.9','ロックのオン・オフのスイッチ。切る・変えるときは今の番号を確認'],['v0.8','暗証番号ロック／バックアップの催促／ゴミ箱（30日）／ホームの「今日」'],['v0.7','取り込み前の自動退避／メニューの並び替え・非表示／まとめて取り込み／古いデータの上書き警告／更新のお知らせ'],['v0.6','マイ辞書DBを追加'],['v0.5','予定・機械メモを追加'],['v0.4','メモを単純版にそろえた'],['v0.3','単品アプリのバックアップと相互に読み書きできるように']];
+function orderedApps(){var o=S.settings.order||[];return APPS.slice().sort(function(a,b){var x=o.indexOf(a.id),y=o.indexOf(b.id);return(x<0?99:x)-(y<0?99:y)})}
+function visApps(){var hd=S.settings.hidden||[];return orderedApps().filter(function(A){return hd.indexOf(A.id)<0})}
+function dataSnap(){return JSON.stringify({settings:S.settings,stores:S.stores,cats:S.cats,memo:S.memo,price:S.price,genba:S.genba,trouble:S.trouble,kikai:S.kikai,yotei:S.yotei,jisho:S.jisho,jishoMinors:S.jishoMinors,jishoSet:S.jishoSet,trash:S.trash,shiryo:S.shiryo,shiryoGone:S.shiryoGone})}
+function takeUndo(why){try{S.undo={at:nowS(),why:why,data:dataSnap()}}catch(e){}}
+function staleCount(part,items){var n=0;items.forEach(function(it){var c=S[part].filter(function(x){return x.id===it.id})[0];if(c&&c.upd&&it.upd&&c.upd>it.upd)n++});return n}
+var HOLI={'2026-01-01':'元日','2026-01-12':'成人の日','2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日','2026-03-20':'春分の日','2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日','2026-07-20':'海の日','2026-08-11':'山の日','2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日','2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日'};
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function dayEvents(ds){var ev=[],m=+ds.slice(5,7),dd=+ds.slice(8,10);
+ S.yotei.forEach(function(r){if(r.date===ds&&!r.closed)ev.push({k:'y',app:'yotei',id:r.id,t:r.time||'',txt:r.title,sub:r.place})});
+ APPS.forEach(function(A){if(A.id==='yotei')return;S[A.id].forEach(function(r){if(r.due===ds&&!r.closed&&A.id!=='shiryo')ev.push({k:'d',app:A.id,id:r.id,t:'期限',txt:r.title,sub:A.name})})});
+ S.shiryo.forEach(function(r){if(+r.mon===m&&+r.day===dd&&(r.cat==='年中行事・記念日'||r.cat==='地域の行事'))ev.push({k:'e',app:'shiryo',id:r.id,t:'行事',txt:r.title.replace(/^[^　]*　/,''),sub:''})});
+ return ev.sort(function(a,b){return(a.t||'').localeCompare(b.t||'')})}
+var KCOL={y:'#2a6fd3',d:'#d33',e:'#2e8b57'};
+function calInit(){if(!view.cd){var t=today();view.cd=t;view.cy=+t.slice(0,4);view.cm=+t.slice(5,7);view.cmode=view.cmode||'month'}}
+function calDayList(ds){var ev=dayEvents(ds),d=pd(ds),h='<div class="nday">'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）'+(HOLI[ds]?' <span class="due bad">'+HOLI[ds]+'</span>':'')+'</div>';
+ if(!ev.length)return h+'<div class="note">予定はありません</div>';
+ return h+ev.map(function(e){return'<div class="nent" data-act="open" data-app="'+e.app+'" data-id="'+e.id+'"><span class="nt" style="color:'+KCOL[e.k]+'">'+esc(e.t)+'</span><span style="flex:1">'+esc(e.txt)+(e.sub?'<div class="note">'+esc(e.sub)+'</div>':'')+'</span></div>'}).join('')}
+function calHtml(){calInit();var h='<div class="pad"><div class="chips" style="align-items:center"><button class="chip'+(view.cmode==='month'?' on':'')+'" data-act="cmode" data-v="month">月</button><button class="chip'+(view.cmode==='week'?' on':'')+'" data-act="cmode" data-v="week">週</button><span style="flex:1"></span><button class="chip" data-act="ctoday">今日</button></div>';
+ var sel=pd(view.cd);
+ if(view.cmode==='month'){h+='<div style="display:flex;align-items:center;justify-content:space-between"><button class="ib" data-act="cstep" data-v="-1">‹ 前の月</button><b style="font-size:16px">'+view.cy+'年'+view.cm+'月</b><button class="ib" data-act="cstep" data-v="1">次の月 ›</button></div>';
+  var first=new Date(view.cy,view.cm-1,1),start=new Date(view.cy,view.cm-1,1-first.getDay()),t=today();
+  h+='<table class="cal"><tr>'+WD.split('').map(function(w,i){return'<th class="'+(i===0?'sun':(i===6?'sat':''))+'">'+w+'</th>'}).join('')+'</tr>';
+  for(var w=0;w<6;w++){h+='<tr>';for(var i=0;i<7;i++){var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+w*7+i),ds=ymd(d),ev=dayEvents(ds),oth=d.getMonth()!==view.cm-1;
+   h+='<td data-act="cday" data-v="'+ds+'" class="'+(oth?'o ':'')+(ds===view.cd?'sel ':'')+(ds===t?'td':'')+'"><span class="dn '+(HOLI[ds]||i===0?'hol':(i===6?'sat':''))+'">'+d.getDate()+'</span><div class="dots">'+ev.slice(0,6).map(function(e){return'<span class="dot" style="background:'+KCOL[e.k]+'"></span>'}).join('')+'</div></td>'}h+='</tr>'}
+  h+='</table><div class="note" style="margin-top:4px"><span style="color:#2a6fd3">●</span>予定　<span style="color:#d33">●</span>期限　<span style="color:#2e8b57">●</span>行事・記念日（左右にスワイプで月を変える）</div>'+calDayList(view.cd)}
+ else{var ws=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate()-sel.getDay());h+='<div style="display:flex;align-items:center;justify-content:space-between"><button class="ib" data-act="cstep" data-v="-1">‹ 前の週</button><b>'+(ws.getMonth()+1)+'/'+ws.getDate()+' の週</b><button class="ib" data-act="cstep" data-v="1">次の週 ›</button></div>';
+  for(var k=0;k<7;k++){h+=calDayList(ymd(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+k)))}
+  h+='<div class="note" style="margin-top:6px">左右にスワイプで週を変える</div>'}
+ return h+'</div>'}
+function calStep(dir){calInit();if(view.cmode==='month'){var d=new Date(view.cy,view.cm-1+dir,1);view.cy=d.getFullYear();view.cm=d.getMonth()+1;var sd=pd(view.cd);view.cd=ymd(new Date(view.cy,view.cm-1,Math.min(sd.getDate(),new Date(view.cy,view.cm,0).getDate())))}else{var sd2=pd(view.cd),n=new Date(sd2.getFullYear(),sd2.getMonth(),sd2.getDate()+7*dir);view.cd=ymd(n);view.cy=n.getFullYear();view.cm=n.getMonth()+1}view.flip=dir>0?'l':'r';render()}
+function noteEntries(){var e=[];function add(at,app,id,txt,sub){e.push({at:at,app:app,id:id,txt:txt,sub:sub})}
+ S.memo.forEach(function(r){add(r.cr||r.upd||r.date+' 00:00','memo',r.id,r.title||'（写真のみ）',(r.detail||'').split('\n')[0])});
+ S.price.forEach(function(r){add((r.date||'')+' 00:00','price',r.id,r.title,r.target||'')});
+ S.genba.forEach(function(r){add((r.date||'')+' 00:00','genba',r.id,r.title,r.target||'');(r.posts||[]).forEach(function(p){add(p.at,'genba',r.id,r.title+'：'+p.kind,p.text)})});
+ S.trouble.forEach(function(r){add((r.created||'')+' 00:00','trouble',r.id,r.title,r.target||'');(r.posts||[]).forEach(function(p){add(p.at,'trouble',r.id,r.title+'：'+p.kind,p.text)})});
+ S.kikai.forEach(function(r){add((r.created||'')+' 00:00','kikai',r.id,r.title,r.target||'');(r.posts||[]).forEach(function(p){add(p.at,'kikai',r.id,r.title+'：'+p.kind,p.text)})});
+ S.jisho.forEach(function(r){add((r.created||'')+' 00:00','jisho',r.id,r.title,r.cat||'')});
+ var t=today();S.yotei.forEach(function(r){if(r.date<=t)add(r.date+' '+(r.time||'00:00'),'yotei',r.id,r.title,r.place||'')});
+ return e.filter(function(x){return x.at&&x.at.length>=10}).sort(function(a,b){return b.at.localeCompare(a.at)})}
+function noteList(){var f=view.nf||'',q=(view.nq||'').toLowerCase(),h='',es=noteEntries().filter(function(x){return(!f||x.app===f)&&(!q||(x.txt+' '+x.sub).toLowerCase().indexOf(q)>=0)});
+ var lim=view.nmore?1000:120,cur='';es.slice(0,lim).forEach(function(x){var d=x.at.slice(0,10);if(d!==cur){cur=d;var dd=pd(d);h+='<div class="nday">'+fmtD(d)+'</div>'}h+='<div class="nent" data-act="open" data-app="'+x.app+'" data-id="'+x.id+'"><span class="nt">'+(x.at.slice(11,16)==='00:00'?'':x.at.slice(11,16))+'</span><span style="flex:1"><span class="tag gr">'+esc(app(x.app).name)+'</span>'+esc(x.txt)+(x.sub?'<div class="note">'+esc(x.sub)+'</div>':'')+'</span></div>'});
+ if(!es.length)h+='<div class="note">該当なし</div>';if(es.length>lim)h+='<div class="btns"><button class="btn" data-act="nmore">もっと見る（残り'+(es.length-lim)+'件）</button></div>';
+ return h}
+function noteHtml(){var f=view.nf||'';return'<div class="pad"><input id="nq" placeholder="ノートを検索" value="'+esc(view.nq||'')+'"><div class="chips"><button class="chip'+(!f?' on':'')+'" data-act="nfil" data-v="">すべて</button>'+visApps().filter(function(A){return A.id!=='shiryo'}).map(function(A){return'<button class="chip'+(f===A.id?' on':'')+'" data-act="nfil" data-v="'+A.id+'">'+A.name+'</button>'}).join('')+'</div><div id="nlist">'+noteList()+'</div></div>'}
+var TABCOL=['#b5651d','#a23b2a','#2e7d5b','#1f6f8b','#7a4fa0','#b8860b','#4a6fa5','#8d6e63'];
+function tabsHtml(){if(!S.settings.techoMode||view.locked)return'';var sc=view.screen;if(!(sc==='home'||sc==='app'||sc==='detail'||sc==='cal'||sc==='note'))return'';
+ var cur=sc==='home'?'':(sc==='cal'||sc==='note'?sc:view.app);return'<div class="tabs">'+[{id:'',n:'ホーム'},{id:'cal',n:'暦'},{id:'note',n:'ノート'}].concat(visApps().map(function(A){return{id:A.id,n:A.icon.replace(/<br>/g,'')}})).map(function(t,i){return'<button data-act="tab" data-app="'+t.id+'" class="'+(cur===t.id?'on':'')+'" style="background:'+(t.id===''?'#5a3a22':(t.id==='cal'?'#2e7d5b':(t.id==='note'?'#8a6d3b':TABCOL[(i-3)%TABCOL.length])))+'" aria-label="'+t.n+'">'+t.n+'</button>'}).join('')+'</div>'}
+function homeHtml(){
+ var h='<div class="pad">'+bkBanner()+'<div class="btns" style="margin-top:0"><button class="btn" data-act="opencal" style="flex:1">カレンダー</button><button class="btn" data-act="opennote" style="flex:1">ノート（日付順）</button></div>'+nextCard()+todayCard()+monthCard()+'<input id="gq" placeholder="すべてのアプリから検索" value="'+esc(view.gq)+'"><div id="gres">'+globalRows()+'</div>';
+ h+='<div class="sec">アプリ</div><div class="grid">';
+ visApps().forEach(function(A){var n=S[A.id].filter(function(r){return A.st?!r.closed:(A.gst?!r.moved:true)}).length;
+  h+='<div class="tile" data-act="openapp" data-app="'+A.id+'"><div class="ico">'+A.icon+'</div><div><div class="tn">'+A.name+'</div><div class="ts">'+A.desc+'・'+n+'件'+(A.st?'（'+(A.stw||'対応中')+'）':(A.gst?'（調査中）':''))+'</div></div></div>'});
+ FUT.forEach(function(n){h+='<div class="tile fut"><div class="ico" style="background:var(--sub)">＋</div><div><div class="tn">'+n+'</div><div class="ts">あとから追加</div></div></div>'});
+ h+='</div><div class="sec">期限（すべてのアプリ）</div><div style="margin:0 -10px">';
+ var due=[];APPS.forEach(function(A){S[A.id].forEach(function(r){var d=dueInfo(r);if(d&&d.df<=3)due.push([A.id,r,d.df])})});
+ due.sort(function(a,b){return a[2]-b[2]});
+ h+=due.length?due.map(function(x){return rowHtml(x[0],x[1],true)}).join(''):'<div class="pad note">期限が近いものはありません</div>';
+ h+='</div><div class="sec">店舗（共通マスタ）</div><div class="chips">'+S.stores.map(function(n){return'<button class="chip" data-act="store" data-v="'+esc(n)+'">'+esc(n)+'（'+storeCount(n)+'）</button>'}).join('')+'</div>';
+ h+='<div class="note">店舗名は全アプリ共通。ここから店舗ごとに、全アプリの記録をまとめて見られます。</div></div>';return h}
+
+function appHtml(a){var A=app(a);var h='<div class="pad"><input id="aq" placeholder="'+A.name+'を検索" value="'+esc(view.q)+'">';
+ if(a!=='memo'&&a!=='kikai'&&a!=='yotei')h+='<div class="chips"><button class="chip'+(!view.cat?' on':'')+'" data-act="cat" data-v="">すべて</button>'+S.cats[a].map(function(c){return'<button class="chip'+(view.cat===c?' on':'')+'" data-act="cat" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>';
+ if(A.st||A.gst)h+='<div class="chips">'+(A.gst?[['open','調査中'],['moved','移動済み'],['all','すべて']]:(A.stl?[['open',A.stl[0]],['done',A.stl[1]],['all',A.stl[2]]]:[['open',A.stw||'対応中'],['done','完了'],['all','すべて']])).map(function(x){return'<button class="chip'+(view.st===x[0]?' on':'')+'" data-act="st" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ return h+'</div><div id="alist">'+listRows(a)+'</div><button class="fab" data-act="add" aria-label="新規">＋</button>'}
+
+function kv(rows){return rows.filter(function(x){return x[1]}).map(function(x){return'<div class="kv"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>'}).join('')}
+function linkRow(a,r){var h='';
+ if(a==='genba'&&r.moved){var t=rec('trouble',r.moved);if(t)h='<div class="hl">🔗 '+fmtD(r.movedAt)+' にトラブル履歴へ移動済み：<span class="link" data-act="open" data-app="trouble" data-id="'+t.id+'">'+esc(t.title)+'</span></div>'}
+ if(a==='trouble'&&r.src){var g=rec('genba',r.src);if(g)h='<div class="hl">🔗 元の現場メモ：<span class="link" data-act="open" data-app="genba" data-id="'+g.id+'">'+esc(g.title)+'</span>（調査の報告書）</div>'}
+ if(a==='trouble'&&r.priced){var pr=rec('price',r.priced);if(pr)h+='<div class="hl">🔗 価格履歴に登録済み：<span class="link" data-act="open" data-app="price" data-id="'+pr.id+'">'+esc(pr.title)+'</span>（最終価格 '+yen(pr.final)+'）</div>'}
+ if(a==='price'&&r.src){var tr0=rec('trouble',r.src);if(tr0)h+='<div class="hl">🔗 元のトラブル履歴：<span class="link" data-act="open" data-app="trouble" data-id="'+tr0.id+'">'+esc(tr0.title)+'</span></div>'}
+ return h}
+function detailHtml(a,r){var A=app(a);
+ var h='<div class="pad"><div class="card"><div class="dt">'+esc(r.title)+'</div>';
+ if(A.st)h+=(r.closed?'<span class="tag ok">完了</span>':(a==='yotei'?'':'<span class="tag wn">'+(A.stw||'対応中')+'</span>'));if(A.gst&&r.moved)h+='<span class="tag gr">移動済み</span>';
+ var di=dueInfo(r);if(di)h+='<span class="due '+di.cls+'">　'+di.txt+' '+fmtD(r.due)+'</span>';
+ h+=kv(A.info(r));if(r.detail)h+='<div style="margin-top:6px;white-space:pre-wrap">'+linkify(r.detail)+'</div>';h+=thumbs(r.photos,'r')+'</div>';
+ h+=linkRow(a,r);
+ if(a==='kikai'){h+='<div class="card"><div class="sec" style="margin-top:0">作業</div>'+((r.tasks||[]).length?r.tasks.map(function(t){return'<div class="kv" style="align-items:center"><button class="chip'+(t.done?' on':'')+'" data-act="ktask" data-id="'+r.id+'" data-tid="'+t.id+'" style="min-width:34px">'+(t.done?'✓':'　')+'</button><span style="flex:1'+(t.done?';text-decoration:line-through;color:var(--sub)':'')+'">'+esc(t.name)+'</span><span class="note">'+(t.done?shortD(String(t.done).slice(0,10)):'')+'</span></div>'}).join(''):'<div class="note">作業の項目はありません（編集で選べます）。</div>')+'</div>'}
+ if(a==='price'){var e=eff(r),q=+r.qty||1;
+  h+='<div class="card"><div class="sec" style="margin-top:0">金額</div>'+[['見積金額',r.total],['実施価格',r.actual],['最終価格',r.final]].map(function(x){return x[1]!==''&&x[1]!=null?'<div class="kv"><b>'+x[0]+'</b><span>'+yen(x[1])+'</span></div>':''}).join('')+'<div class="kv"><b>数量</b><span>'+esc(r.qty)+' '+esc(r.unit)+'</span></div>'+(e?'<div class="kv"><b>単価（'+e.l+'）</b><span>'+yen(unitP(r))+'／'+esc(r.unit==='式'?'式':r.unit)+'</span></div>':'')+'</div>';
+  var ser=[];var u=unitP(r);if(u!=null)ser.push({date:r.date,price:u,note:'登録時'});(r.ph||[]).slice().sort(function(x,y){return x.date.localeCompare(y.date)}).forEach(function(p){ser.push(p)});
+  h+='<div class="card"><div class="sec" style="margin-top:0">価格の経過</div>';
+  for(var i=ser.length-1;i>=0;i--){var d=i>0?ser[i].price-ser[i-1].price:null;h+='<div class="kv"><b>'+fmtD(ser[i].date)+'</b><span>'+yen(ser[i].price)+(d!=null?'（'+(d>=0?'+':'')+d+'円）':'')+' '+esc(ser[i].note||'')+'</span></div>'}
+  h+='<div class="btns"><button class="btn" data-act="phadd">価格変更を追記</button></div></div>'}
+ if(A.posts){h+='<div class="sec">'+(a==='genba'?'追記':'経過')+'（古い順）</div><div class="tl">'+(r.posts.length?r.posts.map(function(p){return'<div class="post"><div class="pm">'+fmtDT(p.at)+'　<span class="tag gr">'+esc(p.kind)+'</span></div><div class="pt">'+linkify(p.text)+'</div>'+thumbs(p.photos,'p:'+p.id)+'</div>'}).join(''):'<div class="note">まだありません</div>')+'</div>';
+  h+='<div class="card">'+(a==='trouble'?'<select id="pk">'+KINDS.map(function(k){return'<option'+(k===view.pk?' selected':'')+'>'+k+'</option>'}).join('')+'</select><div style="height:6px"></div>':'')+'<textarea id="pt" placeholder="'+(a==='genba'?'追記を書く':'対応を書く')+'">'+esc(view.ptext)+'</textarea>'+wthumbs(view.pp,'ppdel')+'<div class="btns"><label class="btn">＋写真（'+view.pp.length+'/4）<input type="file" id="pin" accept="image/*" multiple style="display:none"></label><button class="btn pri" data-act="post">記録する</button></div></div>'}
+ h+='<div class="btns">';
+ if(a==='shiryo')h+='<button class="btn" data-act="fav">'+(r.fav?'★ お気に入りをやめる':'☆ お気に入りに入れる')+'</button>';
+ if(a==='trouble'||a==='yotei')h+='<button class="btn" data-act="toggle">'+(r.closed?(a==='yotei'?'未完了に戻す':'再開する'):'完了にする')+'</button>';
+ if(a==='trouble'&&!r.priced)h+='<button class="btn pri" data-act="pricedlg">価格履歴に登録</button>';
+ if(a==='genba'&&!r.moved)h+='<button class="btn pri" data-act="movedlg">トラブル履歴に移す</button>';
+ h+='<button class="btn" data-act="mkimg">画像で保存</button><button class="btn" data-act="xone">Excelで保存</button><button class="btn" data-act="edit">編集</button><button class="btn bad" data-act="delask">削除</button></div></div>';return h}
+
+function storeHtml(){var n=view.store;var h='<div class="pad"><div class="note">「'+esc(n)+'」の記録（全アプリ）</div></div>';var any=false;
+ APPS.forEach(function(A){var rs=S[A.id].filter(function(r){return r.target===n});if(rs.length){any=true;h+='<div class="pad" style="padding-bottom:0"><div class="sec" style="margin:0">'+A.name+'（'+rs.length+'）</div></div>'+rs.map(function(r){return rowHtml(A.id,r)}).join('')}});
+ return any?h:h+'<div class="pad note">記録はまだありません</div>'}
+
+function settingsHtml(){var h='<div class="pad"><div class="sec">1. バックアップと復元（全アプリ一括）</div><div class="card"><div class="note">8つのアプリのデータと、店舗・分類をまとめて1ファイルに保存します。</div><div class="btns"><button class="btn pri" data-act="backup">全アプリをまとめて保存</button><label class="btn">復元・取り込み<input type="file" id="rf" accept=".json" style="display:none"></label></div><div class="fl">アプリ別に保存する（単品アプリと同じ形式）</div><div class="chips">'+APPS.map(function(A){return'<button class="chip" data-act="'+(IND_OF[A.id]?'backupind':'backuppart')+'" data-app="'+A.id+'">'+A.name+'（'+S[A.id].length+'）'+(IND_OF[A.id]?'':'※')+'</button>'}).join('')+'</div><div class="note">メモ（新しい単純版 v1.0）・トラブル履歴・価格履歴・現場メモは、今ある単品アプリの「復元」にそのまま使えます。</div><div class="note">単品アプリで復元すると、業務手帳だけのリンクと店舗マスタは、単品アプリでは見えません（業務手帳に戻すと、リンクも戻ります）。</div><div class="note">単品アプリのバックアップは、下の「復元・取り込み」から読み込めます（旧メモ統合のバックアップも読み込めます。表題・対象・期限などは1つの本文にまとまります）。</div><div class="note">写真もいっしょに保存されます。</div></div>';
+ h+=(S.undo?'<div class="card"><b>直前の取り込みを元に戻す</b><div class="note">'+esc(S.undo.at)+' の「'+esc(S.undo.why)+'」の前の状態です（1つ前まで残します）。</div><div class="btns"><button class="btn bad" data-act="undo">取り込み前に戻す</button></div></div>':'');
+ h+='<div class="sec">2. Excel書き出し</div><div class="card"><div class="note">パソコンに残す用です。月を選ぶと、その月の分だけになります（日報のように、月ごとに1ファイル）。空にすると全期間です。</div><div class="fl">対象の月</div><input type="month" id="xm"><div class="btns"><button class="btn pri" data-act="xall">全アプリをExcelで書き出し</button></div><div class="fl">アプリを1つだけ</div><div class="chips">'+APPS.map(function(A){return'<button class="chip" data-act="xapp" data-app="'+A.id+'">'+A.name+'</button>'}).join('')+'</div><div class="note">一覧のシートに、金額・期限・状態を入れます。現場メモとトラブル履歴は、日付順の経過一覧も付きます。</div></div>';
+ h+='<div class="sec">3. 表示</div><div class="kv" style="align-items:center"><b style="flex:1">手帳モード：'+(S.settings.techoMode?'オン':'オフ')+'</b><button class="chip'+(S.settings.techoMode?' on':'')+'" data-act="techomode" style="min-width:64px">'+(S.settings.techoMode?'オン':'オフ')+'</button></div><div class="note">革の手帳のような見た目にして、画面の右端にインデックスタブを出します（タブでアプリを切り替えます）。オンの間は、下の色の設定は使われません。</div><div class="chips">'+[['white','白'],['gray','グレー'],['black','黒'],['auto','端末に合わせる']].map(function(x){return'<button class="chip'+(S.settings.theme===x[0]?' on':'')+'" data-act="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="fl">写真の大きさ（全アプリ共通）</div><div class="chips">'+[[640,'小 640px'],[800,'標準 800px'],[1024,'大 1024px']].map(function(x){return'<button class="chip'+(S.settings.photoMax===x[0]?' on':'')+'" data-act="pmax" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ h+='<div class="sec">4. 店舗マスタ（全アプリ共通）</div><div class="card">'+S.stores.map(function(n){return'<div class="kv"><span style="flex:1">'+esc(n)+'（'+storeCount(n)+'）</span><span class="link" data-act="nm" data-kind="store" data-old="'+esc(n)+'">名前変更</span><span class="link" data-act="nmdel" data-kind="store" data-old="'+esc(n)+'">削除</span></div>'}).join('')+'<div class="btns"><button class="btn" data-act="nm" data-kind="store" data-old="">＋店舗を追加</button></div><div class="note">名前を変えると、全アプリの記録の店舗名も一緒に変わります。</div></div>';
+ h+='<div class="sec">5. 分類（アプリごと）</div>';
+ APPS.forEach(function(A){if(A.id==='memo'||A.id==='yotei'||A.id==='shiryo')return;h+='<div class="card"><b>'+A.name+(A.id==='kikai'?'の作業の項目':'')+'</b>'+S.cats[A.id].map(function(c){return'<div class="kv"><span style="flex:1">'+esc(c)+'</span><span class="link" data-act="nm" data-kind="cat" data-app="'+A.id+'" data-old="'+esc(c)+'">名前変更</span><span class="link" data-act="nmdel" data-kind="cat" data-app="'+A.id+'" data-old="'+esc(c)+'">削除</span></div>'}).join('')+'<div class="btns"><button class="btn" data-act="nm" data-kind="cat" data-app="'+A.id+'" data-old="">＋追加</button></div></div>'});
+ h+='<div class="sec">6. 単品アプリから引っ越し（まとめて取り込み）</div><div class="card"><div class="note">今使っている各アプリのバックアップファイルを、いっぺんに選べます（メモ・価格履歴・現場メモ・トラブル履歴・機械メモ・予定・マイ辞書DB）。単品アプリのデータは、取り込んでも変わりません。</div><div class="btns"><label class="btn pri">ファイルを選んで取り込む<input type="file" id="mf" accept=".json" multiple style="display:none"></label></div></div>';
+ h+='<div class="sec">7. メニューの並び替え・表示</div><div class="card">'+orderedApps().map(function(A,i,ar){var hid=(S.settings.hidden||[]).indexOf(A.id)>=0;return'<div class="kv" style="align-items:center"><span style="flex:1'+(hid?';color:var(--sub);text-decoration:line-through':'')+'">'+A.name+'</span><button class="chip" data-act="oup" data-app="'+A.id+'"'+(i?'':' disabled')+'>↑</button><button class="chip" data-act="odn" data-app="'+A.id+'"'+(i<ar.length-1?'':' disabled')+'>↓</button><button class="chip'+(hid?'':' on')+'" data-act="ohide" data-app="'+A.id+'">'+(hid?'隠している':'表示')+'</button></div>'}).join('')+'<div class="note">隠したアプリも、データは消えません（バックアップにも入ります）。</div></div>';
+ h+='<div class="sec">8. このアプリについて</div><div class="card"><div class="note">業務手帳 '+VERSION+' ／ '+VDATE+'　データ形式 '+SCHEMA+'</div><div class="note">新しい版が使えるようになると、画面の上にお知らせが出ます。古い形式のバックアップも、そのまま読み込めます。</div><div class="fl">更新履歴</div>'+CHANGES.map(function(c){return'<div class="kv"><b style="min-width:44px">'+c[0]+'</b><span style="flex:1">'+esc(c[1])+'</span></div>'}).join('')+'</div>';
+ h+='<div class="sec">8-2. ロック（暗証番号）</div><div class="card"><div class="note">スイッチをオンにして番号を決めると、アプリを開くときに暗証番号を聞きます。オフにするときと、番号を変えるときは、いまの番号を確認します。端末をなくしたり、人に貸したりするときの備えです。</div><div class="kv" style="align-items:center"><b style="flex:1">ロック：'+(S.settings.pinHash?'オン':'オフ')+'</b><button class="chip'+(S.settings.pinHash?' on':'')+'" data-act="'+(S.settings.pinHash?'pinoff':'pinset')+'" style="min-width:64px">'+(S.settings.pinHash?'オン':'オフ')+'</button></div>'+(S.settings.pinHash?'<div class="btns"><button class="btn pri" data-act="lockn">今すぐロック</button><button class="btn" data-act="pinchg">番号を変える</button></div>':'')+'</div><div class="note">番号を忘れると開けなくなります。バックアップを保存しておいてください。簡易的な鍵で、データの暗号化ではありません。</div></div>';
+ trashPurge();h+='<div class="sec">8-3. ゴミ箱（30日）</div><div class="card">'+((S.trash||[]).length?S.trash.map(function(t,i){return'<div class="kv"><span style="flex:1"><b>'+esc(app(t.app).name)+'</b> '+esc(t.rec.title||'（題なし）')+'<div class="note">'+esc(t.at)+'に削除</div></span><span class="link" data-act="trback" data-i="'+i+'">戻す</span><span class="link" data-act="trdel" data-i="'+i+'">完全に削除</span></div>'}).join('')+'<div class="btns"><button class="btn bad" data-act="trall">ゴミ箱を空にする</button></div>':'<div class="note">ゴミ箱は空です。消した記録は、30日間ここに残ります。</div>')+'</div>';
+ h+='<div class="sec">9. ヘルプと版数</div><div class="btns"><button class="btn" data-act="help">ヘルプを開く</button></div><div class="note">'+APPNAME+' '+VERSION+' / '+VDATE+'</div></div>';return h}
+
+function helpHtml(){return'<div class="pad"><div class="card"><div class="dt">使い方の流れ</div>メニューでアプリを選び、右下の「＋」で登録します。メモは、書いた順に積み上がります（新しいものが上）。1行目が見出しになり、本文の「https://…」はタップで開けます。メニューのいちばん上の青い枠は「次の予定」です。機械メモは、機種ごとに作業をチェックしていき、全部終わると完了になります。辞書DBは、大分類・小分類に分けて、手順や連絡先などを残せます（写真つき）。検索はメニューの上の欄で、全アプリを一度に探せます。</div><div class="card"><div class="dt">連携</div>現場メモで調べた内容は、「トラブル履歴に移す」で、トラブル履歴に引き継げます。移すと、現場メモは「移動済み」の置き場に残り、2つの記録が互いにリンクされます。</div><div class="card"><div class="dt">価格への連携</div>トラブル履歴の案件で「価格履歴に登録」を押すと、最終的にかかった費用を最終価格として価格履歴に登録できます。</div><div class="card"><div class="dt">こうなったら</div>・店舗名が候補にない → 入力画面で新しい名前を入れて保存すると、共通の店舗マスタに追加されます。<br>・名前を直したい → 設定の店舗マスタで名前変更（全アプリに反映）。<br>・データが消えた → 設定の「復元」でバックアップを読み込みます。</div><div class="card"><div class="dt">バックアップ</div>ファイル名に、日付と時刻（分まで）が付きます。同じ日に何回保存しても、上書きされません。</div><div class="card"><div class="dt">困ったときに見る場所</div>設定のバックアップ。定期的に保存してください。</div></div>'}
+
+function fieldHtml(a,A,k,f){var t=FT[k],v=f[k]==null?'':f[k],l=lab(a,k),h='<div class="fl">'+l+'</div>';
+ if(t==='area')return h+'<textarea id="f-'+k+'">'+esc(v)+'</textarea>';
+ if(t==='cat')return h+'<select id="f-cat"><option value="">未分類</option>'+S.cats[a].map(function(c){return'<option'+(c===v?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>';
+ if(t==='target'&&a==='kikai'){var mk=[];S.kikai.forEach(function(c){if(c.target&&mk.indexOf(c.target)<0)mk.push(c.target)});return h+'<input id="f-target" value="'+esc(v)+'"><div class="chips">'+mk.map(function(n){return'<button type="button" class="chip" data-act="tchip" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>'}
+ if(t==='target')return h+'<input id="f-target" value="'+esc(v)+'"><div class="chips">'+S.stores.map(function(n){return'<button type="button" class="chip" data-act="tchip" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>';
+ if(t==='date')return h+'<input type="date" id="f-'+k+'" value="'+esc(v)+'">';
+ if(t==='month')return h+'<input type="month" id="f-'+k+'" value="'+esc(v)+'">';
+ if(t==='time')return h+'<input type="time" id="f-'+k+'" value="'+esc(v)+'">';
+ if(t==='num')return h+'<input id="f-'+k+'" inputmode="numeric" value="'+esc(v)+'">';
+ return h+'<input id="f-'+k+'" value="'+esc(v)+'">'}
+function dlgHtml(){var d=view.dlg;if(!d)return'';var b='';
+ if(d.type==='form'){var A=app(d.app);b='<h3>'+A.name+'：'+(d.id?'編集':'新規')+'</h3>'+A.fields.map(function(k){return fieldHtml(d.app,A,k,d.f)}).join('')+(d.app==='kikai'?kTaskChips(d.f):'')+'<div class="fl">写真（'+(d.f.photos||[]).length+'/'+maxPh(d.app)+'）</div>'+wthumbs(d.f.photos,'fphdel')+'<label class="btn" style="display:inline-block;margin-top:4px">＋写真を追加<input type="file" id="fph-in" accept="image/*" multiple style="display:none"></label><div class="note">写真は自動で小さくして保存します（設定で大きさを変更）。</div><div class="note">新しい店舗名は、共通の店舗マスタに追加されます。</div><div id="err" class="due bad"></div><div class="btns"><button class="btn pri" data-act="save">保存</button><button class="btn" data-act="close">キャンセル</button></div>'}
+ if(d.type==='form'&&d.app==='yotei')b=b.replace(/<div class="fl">写真（[\s\S]*?<div class="note">新しい店舗名は[^<]*<\/div>/,'');
+ if(d.type==='del')b='<h3>削除しますか？</h3><div>「'+esc(d.r.title)+'」を削除します。</div><div class="btns"><button class="btn bad" data-act="delok">削除する</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='ph')b='<h3>価格変更を追記</h3><div class="fl">変更した日</div><input type="date" id="ph-d" value="'+today()+'"><div class="fl">変更後の単価</div><input id="ph-p" inputmode="numeric"><div class="fl">メモ（理由）</div><input id="ph-n"><div id="err" class="due bad"></div><div class="btns"><button class="btn pri" data-act="phok">保存</button><button class="btn" data-act="close">キャンセル</button></div>';
+ if(d.type==='move'){var g=rec('genba',view.id);b='<h3>トラブル履歴に移す</h3><div>現場メモ「'+esc(g.title)+'」を、トラブル履歴に新しい案件として登録します。</div><div class="card" style="margin-top:8px">引き継ぐもの：<br>・店舗名「'+esc(g.target)+'」<br>・概要 → トラブル内容<br>・項目「'+esc(g.cat||'未分類')+'」→ 分類（同じ名前があれば）<br>・詳細と追記'+g.posts.length+'件 → 経過<br></div><div class="note">現場メモは消さずに、現場メモの「移動済み」に移して残します（調査の報告書として見られます。トラブル履歴へのリンク付き）。</div><div class="btns"><button class="btn pri" data-act="moveok">移す</button><button class="btn" data-act="close">やめる</button></div>'}
+ if(d.type==='priced'){var t=rec('trouble',view.id);b='<h3>価格履歴に登録</h3><div>トラブル「'+esc(t.title)+'」を、価格履歴に新しい価格として登録します。</div><div class="card" style="margin-top:8px">引き継ぐもの：<br>・店舗名「'+esc(t.target||'なし')+'」<br>・トラブル内容 → 名前<br>・業者名「'+esc(t.vendor||'なし')+'」、担当者「'+esc(t.contact||'なし')+'」<br>・見積金額「'+(t.estimate!==''?yen(t.estimate):'なし')+'」→ 見積金額<br>・日付 → '+(t.closed?'完了日':'今日')+'</div><div class="fl">最終的にかかった費用（最終価格）</div><input id="pf" inputmode="numeric" placeholder="例：165000"><div id="err" class="due bad"></div><div class="note">案件は消さずに、お互いにリンクで行き来できます。</div><div class="btns"><button class="btn pri" data-act="pricedok">登録する</button><button class="btn" data-act="close">やめる</button></div>'}
+ if(d.type==='imp')b='<h3>単品アプリのバックアップを取り込む</h3><div>'+app(d.part).name+'のバックアップです（'+esc(d.ver)+'）。<br>新しい '+d.nNew+'件、更新 '+d.nUpd+'件（同じIDは上書き）。</div><div class="note" style="margin-top:6px">他のアプリのデータと、業務手帳の中のリンクは変わりません。取り込む前の状態は、1つ前まで自動で残します（設定で戻せます）。</div>'+(d.stale?'<div class="card" style="border-color:var(--bad)"><b>注意：</b>'+d.stale+'件は、いまの業務手帳のほうが新しいデータです。そのまま取り込むと、古い内容で上書きされます。</div><div class="btns"><button class="btn pri" data-act="impnew">新しいほうを残して取り込む（おすすめ）</button></div>':'')+'<div class="btns"><button class="btn'+(d.stale?'':' pri')+'" data-act="impadd">'+(d.stale?'古くても上書きして取り込む':'取り込む（追加・更新）')+'</button></div><div class="btns"><button class="btn bad" data-act="imprep">'+app(d.part).name+'を置き換える</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='mig')b='<h3>まとめて取り込む</h3>'+(d.list.length?d.list.map(function(x){return'<div class="kv"><span style="flex:1"><b>'+app(x.part).name+'</b>（'+esc(x.ver)+'）</span><span>新規'+x.nNew+'・更新'+x.nUpd+(x.stale?'・<span class="due bad">新しい'+x.stale+'件は残す</span>':'')+'</span></div>'}).join('')+'<div class="note" style="margin-top:6px">同じIDは、新しいほうを残して更新します。取り込む前の状態は、1つ前まで残します。</div>':'<div class="note">取り込めるファイルがありません。</div>')+(d.bad.length?'<div class="note">読めなかったファイル：'+d.bad.map(esc).join('、')+'</div>':'')+'<div class="btns">'+(d.list.length?'<button class="btn pri" data-act="migok">すべて取り込む</button>':'')+'<button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='pinchk')b='<h3>'+(d.mode==='off'?'ロックをオフにする':'番号を変える')+'</h3><div class="fl">いまの番号</div><input id="pnc" type="password" inputmode="numeric" maxlength="8"><div id="err" class="due bad"></div><div class="btns"><button class="btn pri" data-act="pinchkok">確認する</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='pin')b='<h3>暗証番号を設定</h3><div class="fl">番号（数字4〜8桁）</div><input id="pn1" type="password" inputmode="numeric" maxlength="8"><div class="fl">もう一度</div><input id="pn2" type="password" inputmode="numeric" maxlength="8"><div id="err" class="due bad"></div><div class="btns"><button class="btn pri" data-act="pinok">設定する</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='pv')b='<img class="big" src="'+d.src+'" alt="写真"><div class="btns"><button class="btn" data-act="close">閉じる</button></div>';
+ if(d.type==='img')b='<h3>画像で保存</h3><div class="note">内容を確認して、「写真に保存」を押します（長押しでも保存できます）。LINEには、写真に保存してから送ります。</div>'+d.pages.map(function(u,i){return'<img class="big" src="'+u+'" alt="'+(i+1)+'枚目"><div class="btns"><button class="btn pri" data-act="imgsave" data-i="'+i+'">'+(d.pages.length>1?(i+1)+'枚目を':'')+'写真に保存</button></div>'}).join('')+'<div class="btns"><button class="btn" data-act="close">閉じる</button></div>';
+ if(d.type==='busy')b='<div>作成中です…</div>';
+ if(d.type==='name'){b='<h3>'+(d.kind==='store'?'店舗':'分類')+(d.old?'の名前変更':'を追加')+'</h3><input id="nm" value="'+esc(d.old)+'"><div id="err" class="due bad"></div><div class="btns"><button class="btn pri" data-act="nmok">保存</button><button class="btn" data-act="close">キャンセル</button></div>'}
+ if(d.type==='nmdel')b='<h3>削除しますか？</h3><div>「'+esc(d.old)+'」を'+(d.kind==='store'?'店舗マスタから削除します（記録の店舗名は残ります）。':'削除します。使っている記録は「未分類」になります。')+'</div><div class="btns"><button class="btn bad" data-act="nmdelok">削除する</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='restore')b='<h3>復元しますか？</h3><div>'+(d.part?'アプリ別のバックアップです。':'全アプリのバックアップです。')+'<br>'+d.sum+'<br>'+(d.part?app(d.part).name+'の':'今の')+'データは置き換わります。</div><div class="btns"><button class="btn bad" data-act="restok">復元する</button><button class="btn" data-act="close">やめる</button></div>';
+ if(d.type==='msg')b='<div>'+esc(d.t)+'</div><div class="btns"><button class="btn" data-act="close">閉じる</button></div>';
+ return'<div class="ov" data-act="ovbg"><div class="sheet">'+b+'</div></div>'}
+
+
+
+function isoToLocal(iso){if(!iso)return'';var d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10)+' 00:00';return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function localToIso(l){l=String(l||today());return new Date(l.length<=10?l+'T00:00':l.replace(' ','T')).toISOString()}
+function isoKeep(orig,l){return orig&&isoToLocal(orig).indexOf(l)===0?orig:localToIso(l)}
+function rest(o,known){var x={};Object.keys(o||{}).forEach(function(k){if(known.indexOf(k)<0)x[k]=o[k]});return x}
+function numN(v){return v===''||v==null||isNaN(v)?null:+v}
+var IND={'jisho-db':'jisho','kikai-memo':'kikai','yotei-jibun':'yotei','memo-simple':'memo','memo-integrated':'memo','taiou-rireki':'trouble','kakaku-rireki':'price','genba-memo':'genba'};
+var TKEYS=['src','moved','movedAt','priced'];
+function togoOf(r){var t={};TKEYS.forEach(function(k){if(r[k])t[k]=r[k]});return Object.keys(t).length?t:null}
+var OLDF=[['target','対象'],['store','店舗名'],['vendor','業者名'],['maker','メーカー名'],['person','担当者'],['project','案件名'],['due','期限'],['plan','予定日'],['quote','見積価格'],['final','最終価格'],['amount','金額'],['summary','概要'],['note','備考']];
+function phSig(u){return String(u).length+':'+String(u).slice(-24)}
+function fromMemo(o){var old=o.app==='memo-integrated',known=old?['id','title','body','photos','createdAt','updatedAt']:['id','body','photos','createdAt','updatedAt'];
+ return(o.items||[]).filter(function(c){return c&&typeof c==='object'}).map(function(c){
+  var body=String(c.body||'');
+  if(old){var f=c.f||{},ps=[];if(c.title)ps.push(String(c.title));if(c.body)ps.push(String(c.body));OLDF.forEach(function(k){if(f[k[0]])ps.push(k[1]+'：'+f[k[0]])});body=ps.join('\n')}
+  var a=body.split('\n'),t=a[0]||'',d=a.slice(1).join('\n'),pl=(c.photos||[]).filter(function(p){return p&&typeof p.d==='string'}),ci=c.createdAt&&!isNaN(new Date(c.createdAt))?c.createdAt:new Date().toISOString(),ui=c.updatedAt&&!isNaN(new Date(c.updatedAt))?c.updatedAt:ci;
+  var r={id:c.id||uid(),title:t,detail:d,date:isoToLocal(ci).slice(0,10),cr:isoToLocal(ci),photos:pl.map(function(p){return p.d}),upd:isoToLocal(ui)};
+  r.x_ind=Object.assign(rest(c,known),{_body:body,_bt:t,_bd:d,_cr:ci,_up:ui,_ph:pl.map(function(p){return[p.id||'',phSig(p.d)]})});
+  return r})}
+function toMemo(){var saved=new Date().toISOString();return{app:'memo-simple',schema:1,version:'v1.0',saved:saved,items:S.memo.map(function(r){var x=r.x_ind||{},ph=x._ph||[],used={},c=Object.assign({},rest(x,['_body','_bt','_bd','_cr','_up','_ph']));
+  var body=(x._body!=null&&r.title===x._bt&&(r.detail||'')===x._bd)?x._body:(r.title||'')+(r.detail?'\n'+r.detail:'');
+  var photos=(r.photos||[]).map(function(u){var sg=phSig(u),m=ph.filter(function(p){return p[1]===sg&&!used[p[0]]})[0];var id=m&&m[0]?m[0]:uid();used[id]=1;return{id:id,d:u}});
+  var cr=r.cr||(r.date+' 00:00');
+  Object.assign(c,{id:r.id,body:body,photos:photos,createdAt:isoKeep(x._cr,cr),updatedAt:isoKeep(x._up,r.upd||cr)});var t=togoOf(r);if(t)c.x_togo=t;return c}),settings:{theme:S.settings.theme,photoMax:S.settings.photoMax}}}
+function fromKikai(o){return(o.cases||[]).filter(function(c){return c&&typeof c==='object'}).map(function(c){
+  var r={id:c.id||uid(),title:c.title||'',target:c.target||'',contact:c.contact||'',newMonth:c.newMonth||'',due:c.due||'',detail:c.detail||'',created:isoToLocal(c.created||new Date().toISOString()).slice(0,10),closed:c.closed?isoToLocal(c.closed).slice(0,10):'',photos:[],
+   tasks:JSON.parse(JSON.stringify(c.tasks||[])),
+   posts:(c.posts||[]).map(function(p){return{id:p.id||uid(),at:isoToLocal(p.at),kind:p.kind||'追記',text:p.text||'',photos:p.photos||[],x_ind:Object.assign(rest(p,['id','at','kind','text','photos']),{_at:p.at})}})};
+  r.x_ind=Object.assign(rest(c,['id','title','target','contact','newMonth','due','detail','created','closed','tasks','posts','x_togo']),{_created:c.created,_closed:c.closed});
+  var t=c.x_togo||{};TKEYS.forEach(function(k){if(t[k])r[k]=t[k]});
+  var la=r.posts.length?r.posts[r.posts.length-1].at:'';r.upd=la||isoToLocal(c.created)||nowS();return r})}
+function toKikai(){var saved=new Date().toISOString();return{app:'kikai-memo',version:'v1.0',saved:saved,cases:S.kikai.map(function(r){var x=r.x_ind||{},c=Object.assign({},rest(x,['_created','_closed']),{id:r.id,title:r.title,target:r.target||'',contact:r.contact||'',newMonth:r.newMonth||'',detail:r.detail||'',created:isoKeep(x._created,r.created),closed:r.closed?isoKeep(x._closed,r.closed):null,due:r.due||'',tasks:JSON.parse(JSON.stringify(r.tasks||[])),
+   posts:r.posts.map(function(p){var px=p.x_ind||{};var o2=Object.assign({},rest(px,['_at']),{id:p.id,at:isoKeep(px._at,p.at),kind:p.kind,text:p.text});if((p.photos||[]).length)o2.photos=p.photos;return o2})});var t=togoOf(r);if(t)c.x_togo=t;return c}),
+  settings:{theme:S.settings.theme,photoMax:S.settings.photoMax,taskTypes:S.cats.kikai.slice(),mig5:true,lastBackup:null}}}
+function fromYotei(o){return(o.items||[]).filter(function(c){return c&&c.date&&c.title}).map(function(c){
+  var r={id:c.id||uid(),title:c.title,date:c.date,time:c.time||'',place:c.place||'',memo:c.memo||'',due:c.date,closed:c.done?(c.updated?isoToLocal(c.updated).slice(0,10):today()):'',upd:isoToLocal(c.updated||c.created||new Date().toISOString())};
+  r.x_ind=Object.assign(rest(c,['id','title','date','time','place','memo','done','created','updated']),{_cr:c.created,_up:c.updated});return r})}
+function toYotei(){return{app:'yotei-jibun',schema:1,version:'v1.0',saved:new Date().toISOString(),items:S.yotei.map(function(r){var x=r.x_ind||{};var c=Object.assign({},rest(x,['_cr','_up']),{id:r.id,date:r.date,time:r.time||'',title:r.title,place:r.place||'',memo:r.memo||'',done:!!r.closed,created:x._cr||localToIso(r.upd||nowS()),updated:isoKeep(x._up,r.upd||nowS())});var t=togoOf(r);if(t)c.x_togo=t;return c})}}
+function fromJisho(o){var res=(o.items||[]).filter(function(c){return c&&typeof c==='object'}).map(function(c){var at=c.atts||[];
+  var r={id:c.id||uid(),cat:c.major||'',minor:c.minor||'',title:c.title||'',memo:c.memo||'',detail:c.body||'',photos:at.map(function(a){return a.src}),created:isoToLocal(c.created||new Date().toISOString()).slice(0,10),upd:isoToLocal(c.updated||c.created||new Date().toISOString())};
+  r.x_ind=Object.assign(rest(c,['id','major','minor','memo','title','body','atts','created','updated']),{_cr:c.created,_up:c.updated,_at:at.map(function(a){var q=Object.assign({},a);delete q.src;return[phSig(a.src),q]})});return r});
+ res.meta={majors:o.majors||[],minors:o.minors||{},settings:o.settings||{}};return res}
+function toJisho(){return{app:'jisho-db',version:'v1.6',saved:new Date().toISOString(),majors:S.cats.jisho.slice(),minors:JSON.parse(JSON.stringify(S.jishoMinors||{})),items:S.jisho.map(function(r){var x=r.x_ind||{},at=x._at||[],used={};
+  var c=Object.assign({},rest(x,['_cr','_up','_at']),{id:r.id,major:r.cat||'',minor:r.minor||'',memo:r.memo||'',title:r.title,body:r.detail||'',atts:(r.photos||[]).map(function(u,i){var sg=phSig(u),k=-1;at.forEach(function(q,j){if(k<0&&!used[j]&&q[0]===sg)k=j});if(k>=0)used[k]=1;var q=k>=0?at[k][1]:{name:'写真'+(i+1),orig:''};return Object.assign({},q,{src:u})}),created:isoKeep(x._cr,r.created),updated:isoKeep(x._up,r.upd||nowS())});return c}),settings:JSON.parse(JSON.stringify(S.jishoSet||{}))}}
+function fromInd(part,o){if(part==='jisho')return fromJisho(o);if(part==='memo')return fromMemo(o);if(part==='kikai')return fromKikai(o);if(part==='yotei')return fromYotei(o);var arr=(part==='trouble'?o.cases:o.items)||[];
+ return arr.map(function(c){var r;
+  if(part==='trouble'){
+   r={id:c.id||uid(),title:c.title||'',cat:c.cat||'',target:c.target||'',vendor:c.vendor||'',contact:c.contact||'',estimate:c.estimate==null?'':String(c.estimate),created:isoToLocal(c.created||new Date().toISOString()).slice(0,10),due:c.due||'',closed:c.closed?isoToLocal(c.closed).slice(0,10):'',photos:[],
+    posts:(c.posts||[]).map(function(p){return{id:p.id||uid(),at:isoToLocal(p.at),kind:p.kind||'その他',text:p.text||'',photos:p.photos||[],x_ind:Object.assign(rest(p,['id','at','kind','text','photos']),{_at:p.at})}})};
+   r.x_ind=Object.assign(rest(c,['id','title','cat','target','vendor','contact','estimate','created','due','closed','posts','x_togo']),{_created:c.created,_closed:c.closed});
+  }else if(part==='genba'){
+   r={id:c.id||uid(),target:c.target||'',cat:c.cat||'',date:c.date||today(),title:c.title||'',detail:c.detail||'',photos:c.photos||[],
+    posts:(c.posts||[]).map(function(p){return{id:p.id||uid(),at:p.at?isoToLocal(p.at):(p.date||today())+' 00:00',kind:p.kind||'追記',text:p.text||'',photos:p.photos||[],x_ind:Object.assign(rest(p,['id','at','kind','text','photos']),{_at:p.at})}})};
+   r.x_ind=Object.assign(rest(c,['id','target','cat','date','title','detail','photos','posts','x_togo']),{});
+  }else{
+   var at=c.atts||[];r={id:c.id||uid(),title:c.title||'',cat:c.cat||'',target:c.target||'',date:c.date||(c.created?isoToLocal(c.created).slice(0,10):today()),vendor:c.vendor||'',contact:c.contact||'',detail:c.detail||'',total:c.total==null?'':String(c.total),actual:c.actual==null?'':String(c.actual),final:c.final==null?'':String(c.final),qty:c.qty==null?'1':String(c.qty),unit:c.unit||'式',ph:c.ph||[],photos:at.filter(function(x){return x._t}).map(function(x){return x.src})};
+   r.x_ind=Object.assign(rest(c,['id','title','cat','target','date','vendor','contact','detail','total','actual','final','qty','unit','ph','atts','x_togo']),{atts:at.filter(function(x){return!x._t})});
+  }
+  var t=c.x_togo||{};TKEYS.forEach(function(k){if(t[k])r[k]=t[k]});
+  var lastAt=(r.posts&&r.posts.length)?r.posts[r.posts.length-1].at:'';r.upd=c.updated?isoToLocal(c.updated):(lastAt||isoToLocal(c.created)||nowS());return r})}
+function toInd(part){if(part==='jisho')return toJisho();if(part==='memo')return toMemo();if(part==='kikai')return toKikai();if(part==='yotei')return toYotei();var x0=function(r){return r.x_ind||{}},saved=new Date().toISOString(),out;
+ if(part==='trouble'){return{app:'taiou-rireki',version:'v1.5',saved:saved,cases:S.trouble.map(function(r){var x=x0(r),c=Object.assign({},rest(x,['_created','_closed']),{id:r.id,title:r.title,target:r.target,cat:r.cat,vendor:r.vendor||'',contact:r.contact||'',estimate:r.estimate||'',created:isoKeep(x._created,r.created),closed:r.closed?isoKeep(x._closed,r.closed):null,due:r.due||'',photos:r.photos||[],
+   posts:r.posts.map(function(p){var px=x0(p);return Object.assign({},rest(px,['_at']),{id:p.id,at:isoKeep(px._at,p.at),kind:p.kind,text:p.text,photos:p.photos||[]})})});var t=togoOf(r);if(t)c.x_togo=t;return c}),
+   settings:{theme:S.settings.theme,photoMax:S.settings.photoMax,cats:S.cats.trouble,kinds:KINDS,lastBackup:null}}}
+ if(part==='genba'){return{app:'genba-memo',ver:'1.3',saved:saved,items:S.genba.map(function(r){var x=x0(r),c=Object.assign({},rest(x,['created']),{id:r.id,target:r.target,cat:r.cat,date:r.date,title:r.title,detail:r.detail||'',photos:r.photos||[],created:x.created||localToIso(r.date),
+   posts:r.posts.map(function(p){var px=x0(p);return Object.assign({},rest(px,['_at']),{id:p.id,at:isoKeep(px._at,p.at),date:px.date||p.at.slice(0,10),kind:p.kind,text:p.text,photos:p.photos||[]})})});var t=togoOf(r);if(t)c.x_togo=t;return c})}}
+ return{app:'kakaku-rireki',version:'v1.7',saved:saved,items:S.price.map(function(r){var x=x0(r),c=Object.assign({},x,{id:r.id,title:r.title,cat:r.cat,target:r.target,date:r.date||null,vendor:r.vendor||'',contact:r.contact||'',detail:r.detail||'',total:numN(r.total),actual:numN(r.actual),final:numN(r.final),qty:numN(r.qty)||1,unit:r.unit||'式',ph:r.ph||[],
+   atts:(x.atts||[]).concat((r.photos||[]).map(function(u,i){return{id:'ph'+i+'_'+r.id,name:'写真'+(i+1)+'.jpg',type:'image',src:u,_t:1}})),created:x.created||localToIso(r.date||today()),updated:localToIso(r.upd||nowS())});var t=togoOf(r);if(t)c.x_togo=t;return c}),
+  settings:{theme:S.settings.theme,photoMax:S.settings.photoMax,cats:S.cats.price,kinds:['見積','発注・契約','実績（支払済）'],units:['式','台','個','本','箇所','m','㎡','枚','人工','日','月','年','袋','箱','ケース','キロ','kg','g','L'],unitsV:2,lastBackup:null}}}
+function mergeImp(part,items,replace,newer){var cur=S[part],nNew=0,nUpd=0;
+ if(newer)items=items.filter(function(it){var c=cur.filter(function(x){return x.id===it.id})[0];return!(c&&c.upd&&it.upd&&c.upd>it.upd)});
+ if(part==='jisho'&&items.meta){var mt=items.meta;mt.majors.forEach(function(m){if(S.cats.jisho.indexOf(m)<0)S.cats.jisho.push(m)});Object.keys(mt.minors).forEach(function(m){var a=S.jishoMinors[m]=S.jishoMinors[m]||[];(mt.minors[m]||[]).forEach(function(n){if(a.indexOf(n)<0)a.push(n)})});if(replace)S.jishoSet=JSON.parse(JSON.stringify(mt.settings));else if(!Object.keys(S.jishoSet||{}).length)S.jishoSet=JSON.parse(JSON.stringify(mt.settings))}
+ if(replace){S[part]=items}else{items.forEach(function(it){var i=cur.findIndex(function(x){return x.id===it.id});if(i>=0){TKEYS.forEach(function(k){if(!it[k]&&cur[i][k])it[k]=cur[i][k]});cur[i]=it}else cur.push(it)})}
+ items.forEach(function(it){if(part!=='kikai')ensureStore(it.target);if(it.cat&&S.cats[part].indexOf(it.cat)<0)S.cats[part].push(it.cat)})}
+function impCount(part,items){var n=0,u=0;items.forEach(function(it){S[part].some(function(x){return x.id===it.id})?u++:n++});return[n,u]}
+function numOr(v){return v!==''&&v!=null&&!isNaN(v)?+v:''}
+function recSheet(a,r){var A=app(a),rows=[[r.title]],bold=[0];
+ A.info(r).forEach(function(x){if(x[1])rows.push([x[0],x[1]])});
+ if(a==='price'){rows.push(['見積金額',numOr(r.total)],['実施価格',numOr(r.actual)],['最終価格',numOr(r.final)],['数量',numOr(r.qty),r.unit],['単価',unitP(r)==null?'':unitP(r)])}
+ if(r.detail)rows.push(['詳細',r.detail]);
+ rows.push([''],['経過・追記']);bold.push(rows.length-1);
+ if(r.posts){rows.push(['No','日時','種類','内容']);bold.push(rows.length-1);r.posts.forEach(function(p,i){rows.push([i+1,fmtDT(p.at),p.kind,p.text])})}
+ if(r.ph){rows.push(['日付','単価','メモ']);bold.push(rows.length-1);r.ph.forEach(function(p){rows.push([fmtD(p.date),p.price,p.note||''])})}
+ var ph=(r.photos||[]).length;if(ph)rows.push(['写真',ph+'枚（Excelには入れていません）']);
+ return{name:r.title,rows:rows,bold:bold,widths:[16,22,14,60]}}
+function inM(x,m){return!m||(x||'').slice(0,7)===m}
+function listSheet(a,m){var A=app(a),h=['店舗名・現場名','分類','名前・概要','日付','期限','状態','金額（採用）','単価'],rows=[h];
+ S[a].filter(function(r){return inM(r.date||r.created,m)}).sort(function(x,y){return(x.date||x.created||'').localeCompare(y.date||y.created||'')}).forEach(function(r){var e=a==='price'?eff(r):null;rows.push([r.target||'',r.cat||'',r.title,fmtD(r.date||r.created),fmtD(r.due),A.st?(r.closed?'完了':'対応中'):(A.gst?(r.moved?'移動済み':'調査中'):''),e?e.v:'',a==='price'&&unitP(r)!=null?unitP(r):''])});
+ return{name:A.name,rows:rows,bold:[0],widths:[18,12,36,16,16,10,14,12]}}
+function postsSheet(m,only){var all=[];
+ (only?[only]:['genba','trouble','kikai']).forEach(function(a){S[a].forEach(function(r){r.posts.forEach(function(p){if(inM(p.at,m))all.push([p.at,app(a).name,r.target||'',r.title,fmtDT(p.at),p.kind,p.text])})})});all.sort(function(x,y){return x[0].localeCompare(y[0])});var rows=[['アプリ','店舗名・現場名','案件','日時','種類','内容']].concat(all.map(function(x){return x.slice(1)}));
+ return{name:'経過一覧（日付順）',rows:rows,bold:[0],widths:[14,16,30,22,12,60]}}
+async function makeImages(a,r){var A=app(a),W=800,H=1131,M=36,pages=[],cv,cx,y;
+ function np(){cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.fillStyle='#1f6f8b';cx.fillRect(0,0,W,6);cx.fillStyle='#6b7782';cx.font='20px sans-serif';cx.textBaseline='top';cx.fillText(APPNAME+'　'+A.name,M,18);y=56;pages.push(cv)}
+ function ensure(h){if(y+h>H-44)np()}
+ function wrapT(t,mw){var out=[];String(t).split('\n').forEach(function(pp){var l='';for(var ch of pp){if(cx.measureText(l+ch).width>mw){out.push(l);l=ch}else l+=ch}out.push(l)});return out}
+ function text(t,size,color,bold,ind){var lh=Math.round(size*1.55);cx.font=(bold?'bold ':'')+size+'px sans-serif';var ls=wrapT(t,W-2*M-(ind||0));ls.forEach(function(l){ensure(lh);cx.font=(bold?'bold ':'')+size+'px sans-serif';cx.fillStyle=color;cx.fillText(l,M+(ind||0),y);y+=lh})}
+ async function photos(arr){if(!arr||!arr.length)return;var cw=Math.floor((W-2*M-12)/2),imgs=[];for(var i=0;i<arr.length;i++)imgs.push(await loadImg(arr[i]));
+  for(var i2=0;i2<imgs.length;i2+=2){var row=imgs.slice(i2,i2+2).filter(Boolean),rh=0;row.forEach(function(im){rh=Math.max(rh,Math.min(300,Math.round(cw*im.height/im.width)))});if(!rh)continue;ensure(rh+10);
+   row.forEach(function(im,j){var sc=Math.min(cw/im.width,rh/im.height),dw=im.width*sc,dh=im.height*sc;cx.drawImage(im,M+j*(cw+12),y,dw,dh)});y+=rh+10}}
+ np();text(r.title,34,'#1d2730',true);y+=4;
+ info=A.info(r).filter(function(x){return x[1]});info.forEach(function(x){text(x[0]+'：'+x[1],24,'#1d2730')});
+ if(a==='price'){[['見積金額',r.total],['実施価格',r.actual],['最終価格',r.final]].forEach(function(x){if(x[1]!==''&&x[1]!=null)text(x[0]+'：'+yen(x[1]),24,'#1d2730')});if(unitP(r)!=null)text('単価：'+yen(unitP(r))+'／'+r.unit,24,'#1d2730')}
+ if(r.detail){y+=6;text(r.detail,24,'#1d2730')}
+ y+=8;await photos(r.photos);
+ if(r.posts&&r.posts.length){y+=10;text(a==='genba'?'追記':'経過',26,'#1f6f8b',true);for(var i=0;i<r.posts.length;i++){var p=r.posts[i];y+=4;text(fmtDT(p.at)+'　['+p.kind+']',20,'#6b7782');text(p.text,24,'#1d2730',false,12);await photos(p.photos)}}
+ pages.forEach(function(c,i){var g=c.getContext('2d');g.font='20px sans-serif';g.fillStyle='#6b7782';g.textBaseline='top';var t=(i+1)+' / '+pages.length;g.fillText(t,W-M-g.measureText(t).width,H-34)});
+ return pages.map(function(c){return c.toDataURL('image/jpeg',0.85)})}
+var info;
+function render(){
+ document.documentElement.dataset.theme=S.settings.theme;document.documentElement.dataset.skin=S.settings.techoMode?'techo':'';
+ var s=view.screen,t=APPNAME,bk='';
+ if(s==='app'){t=app(view.app).name;bk='‹ メニュー'}
+ if(s==='detail'){t=app(view.app).name;bk='‹ 一覧'}
+ if(s==='store'){t=view.store;bk='‹ メニュー'}
+ if(s==='settings'){t='設定';bk='‹ 戻る'}
+ if(s==='help'){t='ヘルプ';bk='‹ 戻る'}
+ if(s==='cal'){t='カレンダー';bk='‹ メニュー'}
+ if(s==='note'){t='ノート';bk='‹ メニュー'}
+ var h=(view.upd?'<div class="sample" style="background:#1e7e34;color:#fff;display:flex;gap:8px;align-items:center"><span style="flex:1">新しい版があります。保存してから更新してください。</span><button class="btn" data-act="updgo" style="padding:2px 10px">更新する</button></div>':'')+'<div class="hd">'+(bk?'<button class="ib" data-act="back">'+bk+'</button>':'')+'<div class="t">'+esc(t)+'</div><div class="v">'+VERSION+' / '+VDATE+'</div>'+(s!=='settings'?'<button class="ib" data-act="settings" aria-label="設定">⚙</button>':'')+'</div>';
+ if(s==='home'){var fh=view.flip;view.flip='';h+='<div class="'+(fh?'flip-'+fh:'')+'">'+homeHtml()+'</div>'}
+ if(s==='app'){var fa=view.flip;view.flip='';h+='<div class="'+(fa?'flip-'+fa:'')+'">'+appHtml(view.app)+'</div>'}
+ if(s==='detail'){var r=rec(view.app,view.id);var fl=view.flip;view.flip='';h+=r?'<div class="'+(fl?'flip-'+fl:'')+'">'+pageBar()+detailHtml(view.app,r)+'</div>':'<div class="pad">見つかりません</div>'}
+ if(s==='store')h+=storeHtml();
+ if(s==='settings')h+=settingsHtml();
+ if(s==='help')h+=helpHtml();
+ if(s==='cal'){var fc=view.flip;view.flip='';h+='<div class="'+(fc?'flip-'+fc:'')+'">'+calHtml()+'</div>'}
+ if(s==='note')h+=noteHtml();
+ $('#app').innerHTML=h+dlgHtml()+tabsHtml()+(view.locked?lockHtml():'');
+ if(s==='detail'&&view.scrollEnd){view.scrollEnd=false;setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},0)}
+}
+function syncForm(){var dl=view.dlg;if(!dl||dl.type!=='form')return;app(dl.app).fields.forEach(function(k){var e=$('#f-'+k);if(e)dl.f[k]=e.value})}
+function val(k){var e=$('#f-'+k);return e?e.value.trim():''}
+function ensureStore(n){if(n&&S.stores.indexOf(n)<0)S.stores.push(n)}
+function kTaskChips(f){var names=S.cats.kikai.slice();(f.tasks||[]).forEach(function(t){if(names.indexOf(t.name)<0)names.push(t.name)});return'<div class="fl">作業（やるものを選ぶ）</div><div class="chips">'+names.map(function(n){var on=(f.tasks||[]).some(function(t){return t.name===n});return'<button type="button" class="chip'+(on?' on':'')+'" data-act="ktchip" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>'}
+function kSync(r){var ts=r.tasks||[],all=ts.length&&ts.every(function(t){return t.done});if(all&&!r.closed){r.closed=today();addPost(r,'全完了','すべての作業が完了しました。')}else if(!all&&r.closed){r.closed=''}}
+function addPost(r,kind,text,photos){r.posts.push({id:uid(),at:nowS(),kind:kind,text:text,photos:photos||[]});r.upd=nowS()}
+
+document.addEventListener('input',function(e){
+ if(e.isComposing)return;
+ if(e.target.id==='gq'){view.gq=e.target.value;$('#gres').innerHTML=globalRows()}
+ if(e.target.id==='aq'){view.q=e.target.value;$('#alist').innerHTML=listRows(view.app)}
+ if(e.target.id==='nq'){view.nq=e.target.value;$('#nlist').innerHTML=noteList()}
+});
+document.addEventListener('compositionend',function(e){
+ if(e.target.id==='gq'){view.gq=e.target.value;$('#gres').innerHTML=globalRows()}
+ if(e.target.id==='aq'){view.q=e.target.value;$('#alist').innerHTML=listRows(view.app)}
+ if(e.target.id==='nq'){view.nq=e.target.value;$('#nlist').innerHTML=noteList()}
+});
+document.addEventListener('change',async function(e){
+ if(e.target.id==='fph-in'&&view.dlg&&view.dlg.type==='form'){syncForm();var fl=Array.from(e.target.files),dl0=view.dlg,mx=maxPh(dl0.app);dl0.f.photos=dl0.f.photos||[];for(var i=0;i<fl.length&&dl0.f.photos.length<mx;i++){var u=await shrink(fl[i],S.settings.photoMax);if(u)dl0.f.photos.push(u)}render();return}
+ if(e.target.id==='pin'){view.ptext=$('#pt').value;var pk0=$('#pk');view.pk=pk0?pk0.value:'';var fl2=Array.from(e.target.files);for(var j=0;j<fl2.length&&view.pp.length<4;j++){var u2=await shrink(fl2[j],S.settings.photoMax);if(u2)view.pp.push(u2)}render();return}
+ if(e.target.id==='mf'){var fs=[].slice.call(e.target.files||[]);if(!fs.length)return;var list=[],bad=[];Promise.all(fs.map(function(f){return new Promise(function(ok){var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!IND[o.app])throw 0;var pt=IND[o.app],its=fromInd(pt,o),c2=impCount(pt,its);list.push({part:pt,items:its,nNew:c2[0],nUpd:c2[1],stale:staleCount(pt,its),ver:o.version||o.ver||''})}catch(x){bad.push(f.name)}ok()};rd.readAsText(f)})})).then(function(){view.dlg={type:'mig',list:list,bad:bad};render()});return}
+ if(e.target.id==='rf'){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(IND[o.app]){var pt=IND[o.app],its=fromInd(pt,o),c2=impCount(pt,its);view.dlg={type:'imp',part:pt,items:its,nNew:c2[0],nUpd:c2[1],stale:staleCount(pt,its),ver:o.version||o.ver||''};render();return}if(!o.data||o.app!=='gyomu-tool')throw 0;if(o.schema&&o.schema>SCHEMA){view.dlg={type:'msg',t:'このバックアップは、もっと新しい版の業務手帳で作られています。業務手帳を更新してから読み込んでください。'};render();return}view.dlg={type:'restore',data:o.data,part:o.part||null,sum:(o.part?[app(o.part)]:APPS).map(function(A){return A.name+' '+(o.data[A.id]||[]).length+'件'}).join('、')};render()}catch(x){view.dlg={type:'msg',t:'このファイルは復元できません'};render()}};rd.readAsText(f)}
+});
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;var act=el.dataset.act,d=el.dataset;
+ if(act==='ovbg'){if(e.target===el){view.dlg=null;render()}return}
+ var a=view.app,id=view.id;
+ switch(act){
+ case'back':swipeBack(true);break;
+ case'settings':go({screen:'settings'});break;
+ case'help':go({screen:'help'});break;
+ case'openapp':go({screen:'app',app:d.app});break;
+ case'open':{var sq=null;if(view.screen==='app'&&view.app===d.app){sq=listRecs(d.app).map(function(r){return r.id})}go({screen:'detail',app:d.app,id:d.id,seq:sq,scrollEnd:!!app(d.app).posts});break}
+ case'pgprev':flipPage(-1);break;
+ case'pgnext':flipPage(1);break;
+ case'store':go({screen:'store',store:d.v});break;
+ case'cat':view.cat=d.v;render();break;
+ case'st':view.st=d.v;render();break;
+ case'undo':{if(S.undo){var u=JSON.parse(S.undo.data),keep=S.undo;Object.assign(S,u);fixS();S.undo=null;view.dlg={type:'msg',t:'取り込み前の状態に戻しました。'};render()}break}
+ case'oup':case'odn':{var ord=orderedApps().map(function(A){return A.id}),i0=ord.indexOf(d.app),j0=act==='oup'?i0-1:i0+1;if(j0>=0&&j0<ord.length){var tmp=ord[i0];ord[i0]=ord[j0];ord[j0]=tmp;S.settings.order=ord;render()}break}
+ case'ohide':{var hd=S.settings.hidden=S.settings.hidden||[],k0=hd.indexOf(d.app);if(k0>=0)hd.splice(k0,1);else hd.push(d.app);render();break}
+ case'migok':{var mg=view.dlg;takeUndo('まとめて取り込み');mg.list.forEach(function(x){mergeImp(x.part,x.items,false,true)});view.dlg={type:'msg',t:'まとめて取り込みました（'+mg.list.length+'アプリ）。'};render();break}
+ case'updtry':view.upd=true;render();break;
+ case'updgo':location.reload();break;
+ case'techomode':S.settings.techoMode=!S.settings.techoMode;render();break;
+ case'tab':{nav.length=0;if(d.app==='cal'||d.app==='note')Object.assign(view,{screen:d.app,dlg:null});else if(d.app)Object.assign(view,{screen:'app',app:d.app,q:'',cat:'',st:'open',dlg:null,pp:[],ptext:'',pk:''});else Object.assign(view,{screen:'home',dlg:null});render();window.scrollTo(0,0);break}
+ case'cday':view.cd=d.v;view.cy=+d.v.slice(0,4);view.cm=+d.v.slice(5,7);render();break;
+ case'cmode':view.cmode=d.v;render();break;
+ case'ctoday':{var tt=today();view.cd=tt;view.cy=+tt.slice(0,4);view.cm=+tt.slice(5,7);render();break}
+ case'cstep':calStep(+d.v);break;
+ case'nfil':view.nf=d.v;render();break;
+ case'nmore':view.nmore=true;render();break;
+ case'opencal':go({screen:'cal'});break;
+ case'opennote':go({screen:'note'});break;
+ case'bkhide':view.bkHide=true;render();break;
+ case'unlock':{var pv=($('#pinin')||{}).value||'';if(pinHash(pv)===S.settings.pinHash){view.locked=false;render()}else{$('#pinerr').textContent='番号が違います';$('#pinin').value=''}break}
+ case'pinset':view.dlg={type:'pin'};render();break;
+ case'pinok':{var p1=($('#pn1')||{}).value||'',p2_=($('#pn2')||{}).value||'';if(!/^\d{4,8}$/.test(p1)){$('#err').textContent='数字4〜8桁で入れてください';break}if(p1!==p2_){$('#err').textContent='2回の番号が合いません';break}S.settings.pinHash=pinHash(p1);view.dlg={type:'msg',t:'暗証番号を設定しました。「今すぐロック」で試せます。'};render();break}
+ case'pinoff':view.dlg={type:'pinchk',mode:'off'};render();break;
+ case'pinchg':view.dlg={type:'pinchk',mode:'chg'};render();break;
+ case'pinchkok':{var cv=($('#pnc')||{}).value||'';if(pinHash(cv)!==S.settings.pinHash){$('#err').textContent='番号が違います';$('#pnc').value='';break}if(view.dlg.mode==='off'){delete S.settings.pinHash;view.dlg={type:'msg',t:'ロックをオフにしました。'}}else view.dlg={type:'pin'};render();break}
+ case'lockn':if(S.settings.pinHash){view.locked=true;render()}break;
+ case'trback':{var ti=+d.i,tt=S.trash[ti];if(tt){if(tt.app==='shiryo')S.shiryoGone=(S.shiryoGone||[]).filter(function(g){return g!==tt.rec.id});S[tt.app].push(tt.rec);S.trash.splice(ti,1);render()}break}
+ case'trdel':{S.trash.splice(+d.i,1);render();break}
+ case'trall':S.trash=[];render();break;
+ case'theme':S.settings.theme=d.v;render();break;
+ case'close':view.dlg=null;render();break;
+ case'ktchip':{syncForm();var ff=view.dlg.f;ff.tasks=ff.tasks||[];var ix=ff.tasks.findIndex(function(t){return t.name===d.v});if(ix>=0){if(!ff.tasks[ix].done)ff.tasks.splice(ix,1)}else ff.tasks.push({id:uid(),name:d.v,due:'',note:'',done:null});render();break}
+ case'ktask':{var kr=rec('kikai',d.id),kt=kr.tasks.filter(function(t){return t.id===d.tid})[0];if(kt){if(kt.done){kt.done=null;addPost(kr,'作業','「'+kt.name+'」を未完了に戻しました。')}else{kt.done=nowS();addPost(kr,'作業完了',kt.name+' 完了')}kSync(kr);kr.upd=nowS();render()}break}
+ case'tchip':$('#f-target').value=d.v;break;
+ case'add':{var A=app(a);view.dlg={type:'form',app:a,id:null,f:A.blank()};render();break}
+ case'edit':{view.dlg={type:'form',app:a,id:id,f:JSON.parse(JSON.stringify(rec(a,id)))};if(a==='memo'){var mr=view.dlg.f;mr.detail=(mr.title||'')+(mr.detail?'\n'+mr.detail:'')}render();break}
+ case'save':{var dl=view.dlg,A2=app(dl.app),f=dl.f,r;
+  var nv={};A2.fields.forEach(function(k){nv[k]=val(k)});
+  if(dl.app==='yotei'){if(!nv.title){$('#err').textContent='件名を入力してください';break}if(!nv.date){$('#err').textContent='日付を入力してください';break}nv.due=nv.date}
+  if(dl.app==='kikai')nv.tasks=(f.tasks||[]).slice();
+  if(dl.app==='memo'){var ml=String(nv.detail||'').replace(/\s+$/,'').split('\n');nv.title=ml[0];nv.detail=ml.slice(1).join('\n');if(!nv.title&&!nv.detail&&!(f.photos||[]).length){$('#err').textContent='メモを入力してください';break}}
+  else if(dl.app!=='yotei'&&!nv.title){$('#err').textContent=lab(dl.app,'title')+'を入力してください';break}
+  if(dl.app==='price'&&!nv.total&&!nv.actual&&!nv.final){$('#err').textContent='金額を1つ以上入力してください';break}
+  if(dl.app!=='kikai')ensureStore(nv.target);
+  nv.photos=(f.photos||[]).slice();
+  if(dl.id){r=rec(dl.app,dl.id);Object.assign(r,nv);r.upd=nowS();if(dl.app==='kikai')kSync(r)}
+  else{r=Object.assign(A2.blank(),nv,{id:uid(),upd:nowS()});if(dl.app==='memo'){r.cr=nowS();r.date=today()}if(dl.app==='kikai'){r.posts=[{id:uid(),at:nowS(),kind:'登録',text:nv.title+' を登録しました。',photos:[]}]}if(dl.app==='trouble'){r.posts=[{id:uid(),at:r.created+' '+nowS().slice(11),kind:'受付',text:nv.title}]}S[dl.app].push(r)}
+  view.dlg=null;if(view.screen==='detail'){render()}else{go({screen:'detail',app:dl.app,id:r.id,scrollEnd:!!A2.posts})}break}
+ case'delask':view.dlg={type:'del',r:rec(a,id)};render();break;
+ case'delok':{var tr0=S[a].filter(function(r){return r.id===id})[0];if(tr0&&a==='shiryo'&&String(tr0.id).indexOf('b-')===0){S.shiryoGone=S.shiryoGone||[];S.shiryoGone.push(tr0.id)}if(tr0){S.trash=S.trash||[];S.trash.push({app:a,rec:tr0,at:nowS()})}S[a]=S[a].filter(function(r){return r.id!==id});view.dlg=null;nav.pop();view.screen='app';render();break}
+ case'fav':{var rf=rec(a,id);rf.fav=!rf.fav;render();break}
+ case'toggle':{var r1=rec(a,id);if(r1.closed){r1.closed=''}else{r1.closed=today();if(a==='trouble')addPost(r1,'完了','完了にしました。')}r1.upd=nowS();render();break}
+ case'post':{var tx=$('#pt').value.trim();if(!tx&&!view.pp.length)break;var r2=rec(a,id);addPost(r2,a==='trouble'?$('#pk').value:'追記',tx,view.pp.slice());view.pp=[];view.ptext='';view.pk='';view.scrollEnd=true;render();break}
+ case'ppdel':view.ptext=$('#pt').value;view.pp.splice(+d.i,1);render();break;
+ case'fphdel':syncForm();view.dlg.f.photos.splice(+d.i,1);render();break;
+ case'pv':{var rr=rec(a,id),src=null;if(d.k==='r')src=(rr.photos||[])[+d.i];else{var pid=d.k.slice(2);rr.posts.forEach(function(p){if(p.id===pid)src=(p.photos||[])[+d.i]})}if(src){view.dlg={type:'pv',src:src};render()}break}
+ case'pmax':S.settings.photoMax=+d.v;render();break;
+ case'mkimg':{view.dlg={type:'busy'};render();makeImages(a,rec(a,id)).then(function(pg){view.dlg={type:'img',pages:pg};render()});break}
+ case'imgsave':{var nm=app(a).name+'_'+stamp()+(view.dlg.pages.length>1?'_'+(+d.i+1):'')+'.jpg';shareOrSave(nm,dataBlob(view.dlg.pages[+d.i]));break}
+ case'xone':{var rx=rec(a,id);saveFile(app(a).name+'_'+stamp()+'.xlsx',buildXlsx([recSheet(a,rx)]));break}
+ case'xall':{var xm=($('#xm')||{}).value||'';saveFile('業務手帳_'+(xm?xm.replace('-','')+'分_':'')+stamp()+'.xlsx',buildXlsx(APPS.map(function(A){return listSheet(A.id,xm)}).concat([postsSheet(xm)])));break}
+ case'xapp':{var xm2=($('#xm')||{}).value||'',ap=d.app,sh=[listSheet(ap,xm2)];if(app(ap).posts)sh.push(postsSheet(xm2,ap));saveFile(app(ap).name+'_'+(xm2?xm2.replace('-','')+'分_':'')+stamp()+'.xlsx',buildXlsx(sh));break}
+ case'phadd':view.dlg={type:'ph'};render();break;
+ case'phok':{var p=$('#ph-p').value.trim();if(!p||isNaN(p)){$('#err').textContent='単価を数字で入力してください';break}var r3=rec(a,id);r3.ph=r3.ph||[];r3.ph.push({id:uid(),date:$('#ph-d').value||today(),price:+p,note:$('#ph-n').value.trim()});r3.upd=nowS();view.dlg=null;render();break}
+ case'pricedlg':view.dlg={type:'priced'};render();break;
+ case'pricedok':{var fv=$('#pf').value.trim();if(!fv||isNaN(fv)){$('#err').textContent='最終価格を数字で入力してください';break}var t1=rec('trouble',id);
+  var np={id:uid(),title:t1.title,cat:S.cats.price.indexOf(t1.cat)>=0?t1.cat:'',target:t1.target,date:t1.closed||today(),vendor:t1.vendor,contact:t1.contact,detail:'トラブル履歴から登録',total:t1.estimate,actual:'',final:fv,qty:'1',unit:'式',ph:[],src:t1.id,photos:(t1.photos||[]).slice(),upd:nowS()};
+  S.price.push(np);t1.priced=np.id;t1.upd=nowS();view.dlg=null;go({screen:'detail',app:'price',id:np.id});break}
+ case'movedlg':view.dlg={type:'move'};render();break;
+ case'moveok':{var g=rec('genba',id);var tr={id:uid(),title:g.title,cat:S.cats.trouble.indexOf(g.cat)>=0?g.cat:'',target:g.target,vendor:'',contact:'',estimate:'',created:today(),due:'',src:g.id,posts:[],upd:nowS()};
+  tr.posts.push({id:uid(),at:g.date+' 00:00',kind:'受付',text:'現場メモから移しました。'+(g.detail?'\n'+g.detail:'')});
+  g.posts.forEach(function(p){tr.posts.push({id:uid(),at:p.at,kind:'現地確認',text:p.text,photos:(p.photos||[]).slice()})});
+  tr.photos=(g.photos||[]).slice();S.trouble.push(tr);g.moved=tr.id;g.movedAt=today();g.upd=nowS();view.dlg=null;go({screen:'detail',app:'trouble',id:tr.id,scrollEnd:true});break}
+ case'nm':view.dlg={type:'name',kind:d.kind,app:d.app,old:d.old};render();break;
+ case'nmok':{var dl2=view.dlg,nn=$('#nm').value.trim();if(!nn){$('#err').textContent='名前を入力してください';break}
+  var list=dl2.kind==='store'?S.stores:S.cats[dl2.app];if(list.indexOf(nn)>=0&&nn!==dl2.old){$('#err').textContent='同じ名前があります';break}
+  if(dl2.old){list[list.indexOf(dl2.old)]=nn;if(dl2.kind==='store')APPS.forEach(function(A){S[A.id].forEach(function(r){if(r.target===dl2.old)r.target=nn})});else S[dl2.app].forEach(function(r){if(r.cat===dl2.old)r.cat=nn})}else list.push(nn);
+  view.dlg=null;render();break}
+ case'nmdel':view.dlg={type:'nmdel',kind:d.kind,app:d.app,old:d.old};render();break;
+ case'nmdelok':{var dl3=view.dlg;if(dl3.kind==='store')S.stores=S.stores.filter(function(x){return x!==dl3.old});else{S.cats[dl3.app]=S.cats[dl3.app].filter(function(x){return x!==dl3.old});S[dl3.app].forEach(function(r){if(r.cat===dl3.old)r.cat=''})}view.dlg=null;render();break}
+ case'backup':{S.settings.lastBackup=nowS();view.bkHide=true;var o={app:'gyomu-tool',version:VERSION,schema:SCHEMA,saved:nowS(),data:{settings:S.settings,stores:S.stores,cats:S.cats,memo:S.memo,price:S.price,genba:S.genba,trouble:S.trouble,kikai:S.kikai,yotei:S.yotei,jisho:S.jisho,jishoMinors:S.jishoMinors,jishoSet:S.jishoSet,trash:S.trash,shiryo:S.shiryo,shiryoGone:S.shiryoGone}};saveFile('業務手帳バックアップ_'+stamp()+'.json',JSON.stringify(o));break}
+ case'restok':{var rd=view.dlg;takeUndo('復元');if(rd.part){S[rd.part]=rd.data[rd.part]||[];(rd.data.stores||[]).forEach(ensureStore);if(rd.data.cats&&rd.data.cats[rd.part])S.cats[rd.part]=rd.data.cats[rd.part]}else{Object.assign(S,rd.data);fixS()}view.dlg=null;render();break}
+ case'backupind':{S.settings.lastBackup=nowS();var bi=toInd(IND_OF[d.app]?d.app:'');saveFile(({jisho:'マイ辞書DBバックアップ_',kikai:'機械メモバックアップ_',yotei:'予定バックアップ_',memo:'メモバックアップ_',trouble:'トラブル履歴バックアップ_',price:'価格履歴バックアップ_',genba:'現場メモバックアップ_'})[d.app]+stamp()+'.json',JSON.stringify(bi));break}
+ case'impadd':case'imprep':case'impnew':{var im=view.dlg;takeUndo(app(im.part).name+'の取り込み');mergeImp(im.part,im.items,act==='imprep',act==='impnew');view.dlg={type:'msg',t:app(im.part).name+'に取り込みました（'+im.items.length+'件）。'};render();break}
+ case'backuppart':{S.settings.lastBackup=nowS();var pa=d.app,op={app:'gyomu-tool',kind:'part',part:pa,version:VERSION,saved:nowS(),data:{stores:S.stores,cats:{}}};op.data.cats[pa]=S.cats[pa];op.data[pa]=S[pa];saveFile('業務手帳バックアップ_'+app(pa).name+'_'+stamp()+'.json',JSON.stringify(op));break}
+ }
+});
+var lastBack=0;
+var lastSrc='';
+function swipeBack(src){var fromBtn=src===true,n=Date.now();if(!fromBtn&&src!==lastSrc&&n-lastBack<500)return;lastBack=n;lastSrc=fromBtn?'btn':src;if(view.locked)return;
+ if(view.dlg){if(view.dlg.type==='form'&&!fromBtn){return}view.dlg=null;render();return}
+ if(nav.length){back();return}}
+try{history.replaceState({techo:0},'');history.pushState({techo:1},'')}catch(e){}
+window.addEventListener('popstate',function(){if(view.locked){try{history.pushState({techo:1},'')}catch(e){}return}
+ var canBack=!!view.dlg||nav.length>0;
+ if(view.dlg&&view.dlg.type==='form'){try{history.pushState({techo:1},'')}catch(e){}return}
+ if(canBack)swipeBack('pop');else{try{history.pushState({techo:1},'')}catch(e){}}});
+(function(){var sx=0,sy=0,st=0,on=false;
+ document.addEventListener('touchstart',function(e){var t=e.touches[0];on=e.touches.length===1&&t.clientX<=28;sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ var px=0,py=0,pt=0,pon=false;
+ document.addEventListener('touchstart',function(e){var t=e.touches[0],tg=e.target;pon=e.touches.length===1&&t.clientX>28&&!(tg.closest&&tg.closest('input,textarea,select,.ov'));px=t.clientX;py=t.clientY;pt=Date.now()},{passive:true});
+ document.addEventListener('touchend',function(e){if(!pon)return;pon=false;if(view.dlg||view.locked)return;var t=e.changedTouches[0],dx=t.clientX-px,dy=Math.abs(t.clientY-py),sc=view.screen;if(Math.abs(dx)<70||dy>=50||Date.now()-pt>=600)return;
+  if(sc==='detail')flipPage(dx<0?1:-1);else if(sc==='cal')calStep(dx<0?1:-1);else if((sc==='app'||sc==='home')&&Math.abs(dx)>90)flipTab(dx<0?1:-1)},{passive:true});
+ document.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dx>70&&dy<60&&Date.now()-st<700)swipeBack('touch')},{passive:true})})();
+document.addEventListener('visibilitychange',function(){if(document.hidden)view.hid=Date.now();else if(view.hid&&Date.now()-view.hid>3e5&&S.settings.pinHash){view.locked=true;render()}});
+var LSKEY='techo_ls_v1',IDBN='gyomu-techo',saveT=null,useLS=false;
+function IDB(){return new Promise(function(res,rej){var q=indexedDB.open(IDBN,1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
+async function persistNow(){var str;try{str=JSON.stringify(S)}catch(e){return}
+ if(!useLS){try{var d=await IDB();await new Promise(function(res,rej){var tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(str,'state');tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}});return}catch(e){useLS=true}}
+ try{localStorage.setItem(LSKEY,str)}catch(e){view.saveErr=true}}
+function persist(){clearTimeout(saveT);saveT=setTimeout(persistNow,400)}
+async function loadState(){var v=null;try{var d=await IDB();v=await new Promise(function(res,rej){var q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}catch(e){useLS=true}
+ if(!v){try{v=localStorage.getItem(LSKEY)}catch(e){}}
+ if(v){try{var o=JSON.parse(v);Object.assign(S,o)}catch(e){}}
+ fixS();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+var _render=render;render=function(){_render();persist()};
+window.addEventListener('pagehide',function(){persistNow()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)persistNow()});
+if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){var hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl){view.upd=true;render()}})}
+loadState().then(function(){if(S.settings.pinHash)view.locked=true;render()});
+</script>
+</body>
+</html>
