@@ -61,17 +61,19 @@ button{cursor:pointer}
 .ph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ph img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}.pw{position:relative;display:inline-block}.pw button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--bad);color:#fff;font-size:14px;line-height:1;padding:0}.big{width:100%;border-radius:8px;border:1px solid var(--line);margin:6px 0}
 .hl{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:8px;margin:8px 0}
 [data-skin=techo]{--bg:#fbf5e6;--card:#fffcf2;--line:#e2d5b5;--ink:#3a2a1a;--sub:#8a7352;--accent:#6b4423}
-[data-skin=techo] body{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#eadfc3 29px,#eadfc3 30px)}
+[data-skin=techo] body{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,var(--rule,#eadfc3) 29px,var(--rule,#eadfc3) 30px);font-weight:var(--fw,400)}
 [data-skin=techo] #app{padding-right:32px}
-[data-skin=techo] .hd{background:#5a3a22;color:#f3e6c8;border-bottom:3px double #c9a45c}
+[data-skin=techo] .hd{background:var(--cover,#5a3a22);color:#f3e6c8;border-bottom:3px double #c9a45c}
 [data-skin=techo] .hd .t,[data-skin=techo] .hd .ib,[data-skin=techo] .hd .v{color:#f3e6c8}
-[data-skin=techo] .tile{border-radius:4px;border-color:#d8c8a2;box-shadow:1px 2px 0 #e2d5b5}
-[data-skin=techo] .ico{background:linear-gradient(#8a5a33,#5a3a22);border-radius:6px}
-[data-skin=techo] .card{border-radius:4px;box-shadow:0 1px 0 #e2d5b5}
-[data-skin=techo] input,[data-skin=techo] select,[data-skin=techo] textarea{background:#fffef8;border-radius:4px}
-[data-skin=techo] .fab{background:#5a3a22;right:max(40px,calc(50% - 220px))}
+[data-skin=techo] .tile{border-radius:4px;border-color:var(--line);box-shadow:1px 2px 0 var(--line)}
+[data-skin=techo] .ico{background:var(--cover,#5a3a22);border-radius:6px}
+[data-skin=techo] .card{border-radius:4px;box-shadow:0 1px 0 var(--line)}
+[data-skin=techo] input,[data-skin=techo] select,[data-skin=techo] textarea{background:var(--card);border-radius:4px}
+[data-skin=techo] .fab{background:var(--cover,#5a3a22);color:#fff;right:max(40px,calc(50% - 220px))}
 [data-skin=techo] .btn{border-radius:4px}
-[data-skin=techo] .sheet{background:#fbf5e6}
+[data-skin=techo] .btn.pri,[data-skin=techo] .chip.on,[data-skin=techo] .tag,[data-skin=techo] .fab,[data-skin=techo] .cal td.td .dn{color:var(--onacc,#fff)}
+[data-skin=techo] .tag.ok,[data-skin=techo] .tag.wn,[data-skin=techo] .tag.gr{color:#fff}
+[data-skin=techo] .sheet{background:var(--bg)}
 .tabs{position:fixed;top:64px;right:max(0px,calc(50% - 260px));z-index:4;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .tabs button{border:none;color:#fff;writing-mode:vertical-rl;font:700 11px/1 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:1px;padding:8px 0;width:28px;border-radius:8px 0 0 8px;box-shadow:-1px 1px 2px #0003;opacity:.82}
 .tabs button.on{width:34px;opacity:1}
@@ -89,7 +91,7 @@ button{cursor:pointer}
 <body>
 <div id="app"></div>
 <script>
-var VERSION='v1.5',VDATE='2026-12-27',APPNAME='業務手帳';
+var VERSION='v1.6',VDATE='2026-12-27',APPNAME='業務手帳';
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var uid=function(){return Math.random().toString(36).slice(2,10)};
@@ -244,7 +246,7 @@ function rowHtml(a,r,showApp){var A=app(a),di=dueInfo(r),rt=A.rt(r);
 function yat(r){return new Date(r.date+'T'+(r.time||'23:59'))}
 function ycd(r){var now=new Date(),dd=Math.round((pd(r.date)-pd(today()))/864e5);if(dd<0)return'<span class="due bad">過ぎています</span>';if(dd===0){if(!r.time)return'今日';var m=Math.round((new Date(r.date+'T'+r.time)-now)/6e4);if(m<=0)return'いま';if(m<60)return'あと'+m+'分';return'あと'+Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')}return dd===1?'明日':'あと'+dd+'日'}
 function nextEv(){var now=new Date(),td=today();return S.yotei.filter(function(r){return!r.closed&&(yat(r)>=now||r.date===td)}).sort(function(x,y){return(x.date+(x.time||'00:00')).localeCompare(y.date+(y.time||'00:00'))})[0]}
-function nextCard(){var u=nextEv();if(!u)return'<div class="card note" style="text-align:center">これからの予定はありません</div>';var d=pd(u.date);return'<div data-act="open" data-app="yotei" data-id="'+u.id+'" style="background:var(--accent);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer"><div style="font-size:12px;opacity:.85">次の予定</div><div style="font-size:22px;font-weight:800;line-height:1.25">'+esc(u.title)+'</div><div style="font-size:14px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+(u.time||'終日')+(u.place?'　📍'+esc(u.place):'')+'</div><span style="display:inline-block;background:#fff3;border-radius:10px;padding:1px 10px;margin-top:4px;font-weight:700">'+ycd(u).replace(/<[^>]+>/g,'')+'</span></div>'}
+function nextCard(){var u=nextEv();if(!u)return'<div class="card note" style="text-align:center">これからの予定はありません</div>';var d=pd(u.date);return'<div data-act="open" data-app="yotei" data-id="'+u.id+'" style="background:var(--accent);color:var(--onacc,#fff);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer"><div style="font-size:12px;opacity:.85">次の予定</div><div style="font-size:22px;font-weight:800;line-height:1.25">'+esc(u.title)+'</div><div style="font-size:14px">'+(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+(u.time||'終日')+(u.place?'　📍'+esc(u.place):'')+'</div><span style="display:inline-block;background:#fff3;border-radius:10px;padding:1px 10px;margin-top:4px;font-weight:700">'+ycd(u).replace(/<[^>]+>/g,'')+'</span></div>'}
 function listRecs(a){var A=app(a);var rs=S[a].filter(function(r){
  if(view.cat&&r.cat!==view.cat)return false;
  if(A.st&&view.st==='open'&&r.closed)return false;if(A.st&&view.st==='done'&&!r.closed)return false;if(A.gst&&view.st==='open'&&r.moved)return false;if(A.gst&&view.st==='moved'&&!r.moved)return false;
@@ -277,7 +279,7 @@ function todayCard(){var t=today(),ev=S.yotei.filter(function(r){return r.date==
  h+='<div class="kv"><b style="min-width:84px">期限</b><span style="flex:1">'+(dues.length?dues.slice(0,4).map(function(x){return'<span data-act="open" data-app="'+x[0].id+'" data-id="'+x[1].id+'" style="cursor:pointer">'+(x[2].df<0?'⚠ ':'')+esc(x[0].name+'：'+x[1].title)+'</span>'}).join('<br>')+(dues.length>4?'<br>ほか'+(dues.length-4)+'件':''):'今日までのものはありません')+'</span></div>';
  h+='<div class="kv"><b style="min-width:84px">作業中</b><span style="flex:1">機械メモ '+wk+'件</span></div></div>';return h}
 function lockHtml(){return'<div style="position:fixed;inset:0;background:var(--bg,#fff);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px"><div style="font-size:22px;font-weight:800">業務手帳</div><div class="note">暗証番号を入れてください</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" style="font-size:28px;text-align:center;width:180px;letter-spacing:8px"><div id="pinerr" class="due bad"></div><button class="btn pri" data-act="unlock" style="min-width:160px">開く</button></div>'}
-var CHANGES=[['v1.5（本番）','本番版。データは端末に保存。オフラインでも使えます'],['v1.5','カレンダー（月・週）、ノート（日付順の1冊）、一覧で左右スワイプして隣のアプリへ'],['v1.4','詳細ページを左右スワイプでめくれる（前のページ・次のページ）。ページ番号を表示'],['v1.3','手帳モード（革の手帳風の見た目と、右端のインデックスタブ）を追加。設定でオン・オフ'],['v1.2','スワイプで1つ前の画面に戻れる（画面の左端から右へ／iPhoneの戻る操作）'],['v1.1','手帳資料を追加（ビジネス用語・一般常識・年中行事・祝日と暦・単位・税と労務・都道府県と電話）。ホームに「今月の行事」'],['v0.9','ロックのオン・オフのスイッチ。切る・変えるときは今の番号を確認'],['v0.8','暗証番号ロック／バックアップの催促／ゴミ箱（30日）／ホームの「今日」'],['v0.7','取り込み前の自動退避／メニューの並び替え・非表示／まとめて取り込み／古いデータの上書き警告／更新のお知らせ'],['v0.6','マイ辞書DBを追加'],['v0.5','予定・機械メモを追加'],['v0.4','メモを単純版にそろえた'],['v0.3','単品アプリのバックアップと相互に読み書きできるように']];
+var CHANGES=[['v1.6（本番）','本番版。データは端末に保存。オフラインでも使えます'],['v1.6','手帳モードの色を選べる（紙の色・表紙の色・文字の濃さ・罫線）'],['v1.5','カレンダー（月・週）、ノート（日付順の1冊）、一覧で左右スワイプして隣のアプリへ'],['v1.4','詳細ページを左右スワイプでめくれる（前のページ・次のページ）。ページ番号を表示'],['v1.3','手帳モード（革の手帳風の見た目と、右端のインデックスタブ）を追加。設定でオン・オフ'],['v1.2','スワイプで1つ前の画面に戻れる（画面の左端から右へ／iPhoneの戻る操作）'],['v1.1','手帳資料を追加（ビジネス用語・一般常識・年中行事・祝日と暦・単位・税と労務・都道府県と電話）。ホームに「今月の行事」'],['v0.9','ロックのオン・オフのスイッチ。切る・変えるときは今の番号を確認'],['v0.8','暗証番号ロック／バックアップの催促／ゴミ箱（30日）／ホームの「今日」'],['v0.7','取り込み前の自動退避／メニューの並び替え・非表示／まとめて取り込み／古いデータの上書き警告／更新のお知らせ'],['v0.6','マイ辞書DBを追加'],['v0.5','予定・機械メモを追加'],['v0.4','メモを単純版にそろえた'],['v0.3','単品アプリのバックアップと相互に読み書きできるように']];
 function orderedApps(){var o=S.settings.order||[];return APPS.slice().sort(function(a,b){var x=o.indexOf(a.id),y=o.indexOf(b.id);return(x<0?99:x)-(y<0?99:y)})}
 function visApps(){var hd=S.settings.hidden||[];return orderedApps().filter(function(A){return hd.indexOf(A.id)<0})}
 function dataSnap(){return JSON.stringify({settings:S.settings,stores:S.stores,cats:S.cats,memo:S.memo,price:S.price,genba:S.genba,trouble:S.trouble,kikai:S.kikai,yotei:S.yotei,jisho:S.jisho,jishoMinors:S.jishoMinors,jishoSet:S.jishoSet,trash:S.trash,shiryo:S.shiryo,shiryoGone:S.shiryoGone})}
@@ -323,8 +325,20 @@ function noteList(){var f=view.nf||'',q=(view.nq||'').toLowerCase(),h='',es=note
  return h}
 function noteHtml(){var f=view.nf||'';return'<div class="pad"><input id="nq" placeholder="ノートを検索" value="'+esc(view.nq||'')+'"><div class="chips"><button class="chip'+(!f?' on':'')+'" data-act="nfil" data-v="">すべて</button>'+visApps().filter(function(A){return A.id!=='shiryo'}).map(function(A){return'<button class="chip'+(f===A.id?' on':'')+'" data-act="nfil" data-v="'+A.id+'">'+A.name+'</button>'}).join('')+'</div><div id="nlist">'+noteList()+'</div></div>'}
 var TABCOL=['#b5651d','#a23b2a','#2e7d5b','#1f6f8b','#7a4fa0','#b8860b','#4a6fa5','#8d6e63'];
+var TK_PAPER={cream:['クリーム',{bg:'#fbf5e6',card:'#fffcf2',line:'#e2d5b5',rule:'#eadfc3'}],white:['白',{bg:'#ffffff',card:'#fafafa',line:'#e3e3e3',rule:'#ececec'}],yellow:['うす黄',{bg:'#fff8d6',card:'#fffdf0',line:'#e6dca0',rule:'#efe6b5'}],gray:['グレー',{bg:'#eceae6',card:'#f6f5f2',line:'#d2cfc8',rule:'#ddd9d2'}],night:['夜',{bg:'#1c1812',card:'#26211a',line:'#3a3226',rule:'#2a241b',night:1}]};
+var TK_COVER={brown:['茶','#5a3a22'],black:['黒','#2b2b2b'],navy:['紺','#22364f'],green:['緑','#2f4d3a'],wine:['えんじ','#6b2a34']};
+var TK_INK=[['うすい',{l:['#7a6a55','#a39579'],n:['#b8aa8c','#8f8266'],w:400}],['ふつう',{l:['#3a2a1a','#8a7352'],n:['#e8dcc0','#b0a283'],w:400}],['こい',{l:['#1f150b','#6a5638'],n:['#f6edd6','#c8bb9c'],w:500}],['くっきり',{l:['#000000','#4a3a24'],n:['#ffffff','#ddd0b0'],w:600}]];
+function tk(){var t=S.settings.tk=S.settings.tk||{};return{paper:TK_PAPER[t.paper]?t.paper:'cream',cover:TK_COVER[t.cover]?t.cover:'brown',ink:(t.ink>=0&&t.ink<4)?t.ink:1,rule:t.rule!==false}}
+function applySkin(){var r=document.documentElement,keys=['--bg','--card','--line','--rule','--ink','--sub','--accent','--cover','--fw','--onacc'];
+ if(!S.settings.techoMode){keys.forEach(function(k){r.style.removeProperty(k)});return}
+ var c=tk(),p=TK_PAPER[c.paper][1],ink=TK_INK[c.ink][1],night=!!p.night,cv=TK_COVER[c.cover][1];
+ r.style.setProperty('--bg',p.bg);r.style.setProperty('--card',p.card);r.style.setProperty('--line',p.line);r.style.setProperty('--rule',c.rule?p.rule:'transparent');
+ r.style.setProperty('--ink',(night?ink.n:ink.l)[0]);r.style.setProperty('--sub',(night?ink.n:ink.l)[1]);r.style.setProperty('--accent',night?'#d9b36c':cv);r.style.setProperty('--cover',cv);r.style.setProperty('--onacc',night?'#1c1812':'#fff');r.style.setProperty('--fw',ink.w)}
+function tkUi(){if(!S.settings.techoMode)return'';var c=tk();
+ function row(lbl,act,items,cur){return'<div class="fl">'+lbl+'</div><div class="chips">'+items.map(function(x){return'<button class="chip'+(String(cur)===String(x[0])?' on':'')+'" data-act="'+act+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
+ return'<div class="card">'+row('紙の色','tkpaper',Object.keys(TK_PAPER).map(function(k){return[k,TK_PAPER[k][0]]}),c.paper)+row('表紙の色（上の帯・タブ・ボタン）','tkcover',Object.keys(TK_COVER).map(function(k){return[k,TK_COVER[k][0]]}),c.cover)+row('文字の濃さ','tkink',TK_INK.map(function(x,i){return[i,x[0]]}),c.ink)+row('罫線','tkrule',[['1','あり'],['0','なし']],c.rule?'1':'0')+'<div class="btns"><button class="btn" data-act="tkreset">もとに戻す</button></div></div>'}
 function tabsHtml(){if(!S.settings.techoMode||view.locked)return'';var sc=view.screen;if(!(sc==='home'||sc==='app'||sc==='detail'||sc==='cal'||sc==='note'))return'';
- var cur=sc==='home'?'':(sc==='cal'||sc==='note'?sc:view.app);return'<div class="tabs">'+[{id:'',n:'ホーム'},{id:'cal',n:'暦'},{id:'note',n:'ノート'}].concat(visApps().map(function(A){return{id:A.id,n:A.icon.replace(/<br>/g,'')}})).map(function(t,i){return'<button data-act="tab" data-app="'+t.id+'" class="'+(cur===t.id?'on':'')+'" style="background:'+(t.id===''?'#5a3a22':(t.id==='cal'?'#2e7d5b':(t.id==='note'?'#8a6d3b':TABCOL[(i-3)%TABCOL.length])))+'" aria-label="'+t.n+'">'+t.n+'</button>'}).join('')+'</div>'}
+ var cur=sc==='home'?'':(sc==='cal'||sc==='note'?sc:view.app);return'<div class="tabs">'+[{id:'',n:'ホーム'},{id:'cal',n:'暦'},{id:'note',n:'ノート'}].concat(visApps().map(function(A){return{id:A.id,n:A.icon.replace(/<br>/g,'')}})).map(function(t,i){return'<button data-act="tab" data-app="'+t.id+'" class="'+(cur===t.id?'on':'')+'" style="background:'+(t.id===''?'var(--cover,#5a3a22)':(t.id==='cal'?'#2e7d5b':(t.id==='note'?'#8a6d3b':TABCOL[(i-3)%TABCOL.length])))+'" aria-label="'+t.n+'">'+t.n+'</button>'}).join('')+'</div>'}
 function homeHtml(){
  var h='<div class="pad">'+bkBanner()+'<div class="btns" style="margin-top:0"><button class="btn" data-act="opencal" style="flex:1">カレンダー</button><button class="btn" data-act="opennote" style="flex:1">ノート（日付順）</button></div>'+nextCard()+todayCard()+monthCard()+'<input id="gq" placeholder="すべてのアプリから検索" value="'+esc(view.gq)+'"><div id="gres">'+globalRows()+'</div>';
  h+='<div class="sec">アプリ</div><div class="grid">';
@@ -379,7 +393,7 @@ function storeHtml(){var n=view.store;var h='<div class="pad"><div class="note">
 function settingsHtml(){var h='<div class="pad"><div class="sec">1. バックアップと復元（全アプリ一括）</div><div class="card"><div class="note">8つのアプリのデータと、店舗・分類をまとめて1ファイルに保存します。</div><div class="btns"><button class="btn pri" data-act="backup">全アプリをまとめて保存</button><label class="btn">復元・取り込み<input type="file" id="rf" accept=".json" style="display:none"></label></div><div class="fl">アプリ別に保存する（単品アプリと同じ形式）</div><div class="chips">'+APPS.map(function(A){return'<button class="chip" data-act="'+(IND_OF[A.id]?'backupind':'backuppart')+'" data-app="'+A.id+'">'+A.name+'（'+S[A.id].length+'）'+(IND_OF[A.id]?'':'※')+'</button>'}).join('')+'</div><div class="note">メモ（新しい単純版 v1.0）・トラブル履歴・価格履歴・現場メモは、今ある単品アプリの「復元」にそのまま使えます。</div><div class="note">単品アプリで復元すると、業務手帳だけのリンクと店舗マスタは、単品アプリでは見えません（業務手帳に戻すと、リンクも戻ります）。</div><div class="note">単品アプリのバックアップは、下の「復元・取り込み」から読み込めます（旧メモ統合のバックアップも読み込めます。表題・対象・期限などは1つの本文にまとまります）。</div><div class="note">写真もいっしょに保存されます。</div></div>';
  h+=(S.undo?'<div class="card"><b>直前の取り込みを元に戻す</b><div class="note">'+esc(S.undo.at)+' の「'+esc(S.undo.why)+'」の前の状態です（1つ前まで残します）。</div><div class="btns"><button class="btn bad" data-act="undo">取り込み前に戻す</button></div></div>':'');
  h+='<div class="sec">2. Excel書き出し</div><div class="card"><div class="note">パソコンに残す用です。月を選ぶと、その月の分だけになります（日報のように、月ごとに1ファイル）。空にすると全期間です。</div><div class="fl">対象の月</div><input type="month" id="xm"><div class="btns"><button class="btn pri" data-act="xall">全アプリをExcelで書き出し</button></div><div class="fl">アプリを1つだけ</div><div class="chips">'+APPS.map(function(A){return'<button class="chip" data-act="xapp" data-app="'+A.id+'">'+A.name+'</button>'}).join('')+'</div><div class="note">一覧のシートに、金額・期限・状態を入れます。現場メモとトラブル履歴は、日付順の経過一覧も付きます。</div></div>';
- h+='<div class="sec">3. 表示</div><div class="kv" style="align-items:center"><b style="flex:1">手帳モード：'+(S.settings.techoMode?'オン':'オフ')+'</b><button class="chip'+(S.settings.techoMode?' on':'')+'" data-act="techomode" style="min-width:64px">'+(S.settings.techoMode?'オン':'オフ')+'</button></div><div class="note">革の手帳のような見た目にして、画面の右端にインデックスタブを出します（タブでアプリを切り替えます）。オンの間は、下の色の設定は使われません。</div><div class="chips">'+[['white','白'],['gray','グレー'],['black','黒'],['auto','端末に合わせる']].map(function(x){return'<button class="chip'+(S.settings.theme===x[0]?' on':'')+'" data-act="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="fl">写真の大きさ（全アプリ共通）</div><div class="chips">'+[[640,'小 640px'],[800,'標準 800px'],[1024,'大 1024px']].map(function(x){return'<button class="chip'+(S.settings.photoMax===x[0]?' on':'')+'" data-act="pmax" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ h+='<div class="sec">3. 表示</div><div class="kv" style="align-items:center"><b style="flex:1">手帳モード：'+(S.settings.techoMode?'オン':'オフ')+'</b><button class="chip'+(S.settings.techoMode?' on':'')+'" data-act="techomode" style="min-width:64px">'+(S.settings.techoMode?'オン':'オフ')+'</button></div><div class="note">革の手帳のような見た目にして、画面の右端にインデックスタブを出します（タブでアプリを切り替えます）。オンの間は、下の白・グレー・黒の設定は使われません。</div>'+tkUi()+'<div class="chips">'+[['white','白'],['gray','グレー'],['black','黒'],['auto','端末に合わせる']].map(function(x){return'<button class="chip'+(S.settings.theme===x[0]?' on':'')+'" data-act="theme" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="fl">写真の大きさ（全アプリ共通）</div><div class="chips">'+[[640,'小 640px'],[800,'標準 800px'],[1024,'大 1024px']].map(function(x){return'<button class="chip'+(S.settings.photoMax===x[0]?' on':'')+'" data-act="pmax" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
  h+='<div class="sec">4. 店舗マスタ（全アプリ共通）</div><div class="card">'+S.stores.map(function(n){return'<div class="kv"><span style="flex:1">'+esc(n)+'（'+storeCount(n)+'）</span><span class="link" data-act="nm" data-kind="store" data-old="'+esc(n)+'">名前変更</span><span class="link" data-act="nmdel" data-kind="store" data-old="'+esc(n)+'">削除</span></div>'}).join('')+'<div class="btns"><button class="btn" data-act="nm" data-kind="store" data-old="">＋店舗を追加</button></div><div class="note">名前を変えると、全アプリの記録の店舗名も一緒に変わります。</div></div>';
  h+='<div class="sec">5. 分類（アプリごと）</div>';
  APPS.forEach(function(A){if(A.id==='memo'||A.id==='yotei'||A.id==='shiryo')return;h+='<div class="card"><b>'+A.name+(A.id==='kikai'?'の作業の項目':'')+'</b>'+S.cats[A.id].map(function(c){return'<div class="kv"><span style="flex:1">'+esc(c)+'</span><span class="link" data-act="nm" data-kind="cat" data-app="'+A.id+'" data-old="'+esc(c)+'">名前変更</span><span class="link" data-act="nmdel" data-kind="cat" data-app="'+A.id+'" data-old="'+esc(c)+'">削除</span></div>'}).join('')+'<div class="btns"><button class="btn" data-act="nm" data-kind="cat" data-app="'+A.id+'" data-old="">＋追加</button></div></div>'});
@@ -533,7 +547,7 @@ async function makeImages(a,r){var A=app(a),W=800,H=1131,M=36,pages=[],cv,cx,y;
  return pages.map(function(c){return c.toDataURL('image/jpeg',0.85)})}
 var info;
 function render(){
- document.documentElement.dataset.theme=S.settings.theme;document.documentElement.dataset.skin=S.settings.techoMode?'techo':'';
+ document.documentElement.dataset.theme=S.settings.theme;document.documentElement.dataset.skin=S.settings.techoMode?'techo':'';applySkin();
  var s=view.screen,t=APPNAME,bk='';
  if(s==='app'){t=app(view.app).name;bk='‹ メニュー'}
  if(s==='detail'){t=app(view.app).name;bk='‹ 一覧'}
@@ -609,6 +623,11 @@ document.addEventListener('click',function(e){
  case'nmore':view.nmore=true;render();break;
  case'opencal':go({screen:'cal'});break;
  case'opennote':go({screen:'note'});break;
+ case'tkpaper':S.settings.tk=Object.assign(tk(),{paper:d.v});render();break;
+ case'tkcover':S.settings.tk=Object.assign(tk(),{cover:d.v});render();break;
+ case'tkink':S.settings.tk=Object.assign(tk(),{ink:+d.v});render();break;
+ case'tkrule':S.settings.tk=Object.assign(tk(),{rule:d.v==='1'});render();break;
+ case'tkreset':S.settings.tk=null;render();break;
  case'bkhide':view.bkHide=true;render();break;
  case'unlock':{var pv=($('#pinin')||{}).value||'';if(pinHash(pv)===S.settings.pinHash){view.locked=false;render()}else{$('#pinerr').textContent='番号が違います';$('#pinin').value=''}break}
  case'pinset':view.dlg={type:'pin'};render();break;
